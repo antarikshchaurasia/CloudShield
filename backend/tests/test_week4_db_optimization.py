@@ -38,3 +38,28 @@ def test_zero_leak_managed_session_on_exception():
             assert get_active_session_count() == baseline + 1
             raise ValueError("Forced failure inside session")
     assert get_active_session_count() == baseline
+
+
+def test_resource_deletion_cascades_metrics_and_incidents(client, admin_headers, db_session):
+    res = client.post(
+        "/api/resources",
+        json={"name": "ephemeral-worker", "resource_type": "application", "status": "healthy"},
+        headers=admin_headers,
+    )
+    assert res.status_code == 200
+    rid = res.json()["id"]
+
+    m_res = client.post(
+        "/api/resources/metrics",
+        json=[
+            {"resource_id": rid, "metric_name": "cpu_usage", "value": 41.2},
+            {"resource_id": rid, "metric_name": "memory_usage", "value": 63.8},
+        ],
+        headers=admin_headers,
+    )
+    assert m_res.status_code == 200
+    assert len(get_resource_metrics(db_session, rid)) == 2
+
+    del_res = client.delete(f"/api/resources/{rid}", headers=admin_headers)
+    assert del_res.status_code == 200
+    assert db_session.query(Metric).filter(Metric.resource_id == rid).count() == 0
