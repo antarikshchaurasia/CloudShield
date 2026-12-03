@@ -167,6 +167,48 @@ def execute_remediation_job(
     job.after_evidence = str(exec_result.get("after_evidence", ""))
     job.verification_passed = bool(exec_result.get("verification_passed", False))
     job.error_details = exec_result.get("error")
+
+    now = datetime.now(timezone.utc)
+
+    # Closed-loop Post-Action Verification check
+    if job.verification_passed:
+        job.status = "succeeded"
+
+        if job.incident_id:
+            incident = db.query(Incident).filter(Incident.id == job.incident_id).first()
+            if incident:
+                incident.status = "resolved"
+                incident.resolved_at = now
+
+        if job.action_type.startswith("FIX_SEC_"):
+            run_security_scan(db, actor_email="remediation-verifier", actor_id=admin_user.id)
+            if job.finding_id:
+                finding = db.query(SecurityFinding).filter(SecurityFinding.id == job.finding_id).first()
+                if finding:
+                    finding.status = "resolved"
+
+        log_audit(
+            db,
+            actor_id=admin_user.id,
+            actor_email=admin_user.email,
+            action="REMEDIATION_EXECUTED",
+            target=job.target_resource,
+            result="success",
+            details=f"Job #{job.id} verified and resolved. After: {job.after_evidence}",
+        )
+    else:
+        # Failure retention: Incident stays OPEN when verification fails
+        job.status = "failed"
+        log_audit(
+            db,
+            actor_id=admin_user.id,
+            actor_email=admin_user.email,
+            action="REMEDIATION_EXECUTION_FAILED",
+            target=job.target_resource,
+            result="failure",
+            details=f"Job #{job.id} failed verification: {job.error_details}",
+        )
+
     db.commit()
     db.refresh(job)
     return job
