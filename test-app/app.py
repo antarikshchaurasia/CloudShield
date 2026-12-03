@@ -145,3 +145,21 @@ def inject_cpu_spike():
 @app.post("/fail/memory")
 def inject_memory_pressure():
     return simulate_failure(ModeRequest(mode="high_memory"))
+
+
+@app.post("/simulate/recover")
+def simulate_recover():
+    global current_mode, failure_start_time
+    current_mode = "healthy"
+    failure_start_time = None
+    HEALTH_GAUGE.set(1)
+    return {
+        "status": "success",
+        "current_mode": "healthy",
+        "message": "Service successfully recovered to healthy state",
+    }
+
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(app, host="0.0.0.0", port=int(os.environ.get("PORT", 8001)))
