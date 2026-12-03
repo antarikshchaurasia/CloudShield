@@ -64,7 +64,7 @@ class SecurityFinding(Base):
     rule_id = Column(String(50), index=True, nullable=False)
     rule_name = Column(String(255), nullable=False)
     severity = Column(String(50), nullable=False, index=True)
-    resource_id = Column(Integer, ForeignKey("resources.id"), nullable=True)
+    resource_id = Column(Integer, ForeignKey("resources.id", ondelete="CASCADE"), nullable=True, index=True)
     target_file = Column(String(500), nullable=False)
     evidence = Column(Text, nullable=False)
     recommendation = Column(Text, nullable=False)
@@ -73,7 +73,11 @@ class SecurityFinding(Base):
     last_observed = Column(DateTime, default=utcnow, onupdate=utcnow, nullable=False)
 
     resource = relationship("Resource", back_populates="findings")
-    remediations = relationship("RemediationJob", back_populates="finding")
+    remediations = relationship("RemediationJob", back_populates="finding", cascade="all, delete-orphan", passive_deletes=True)
+
+    __table_args__ = (
+        Index("idx_finding_rule_status", "rule_id", "status"),
+    )
 
 
 class Incident(Base):
