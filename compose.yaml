@@ -52,6 +52,25 @@ services:
       timeout: 3s
       retries: 3
 
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: cloudshield-backend
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql://cloudshield:shieldpass123@postgres:5432/cloudshield
+      - PROMETHEUS_URL=http://prometheus:9090
+      - TEST_APP_URL=http://test-app:8001
+      - SECRET_KEY=cloudshield-super-secret-jwt-key-replace-in-production-2026
+    depends_on:
+      postgres:
+        condition: service_healthy
+      test-app:
+        condition: service_started
+
 volumes:
   pgdata:
   prometheus_data:
