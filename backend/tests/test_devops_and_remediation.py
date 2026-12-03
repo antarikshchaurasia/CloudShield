@@ -27,3 +27,47 @@ def test_compose_yaml_defines_five_services_and_healthchecks():
 
 def test_automated_pytest_runner_script_present():
     assert (REPO_ROOT / "scripts" / "run_tests.py").is_file()
+
+
+def test_allowlisted_yaml_patch_actions(tmp_path):
+    from remediation.actions import (
+        ACTION_REGISTRY,
+        action_fix_sec_001,
+        action_fix_sec_002,
+        action_fix_sec_003,
+        action_fix_sec_004,
+        action_fix_sec_005,
+        action_simulate_failed_action,
+    )
+
+    assert set(ACTION_REGISTRY.keys()) == {
+        "RESTART_TEST_APP",
+        "FIX_SEC_001",
+        "FIX_SEC_002",
+        "FIX_SEC_003",
+        "FIX_SEC_004",
+        "FIX_SEC_005",
+        "SIMULATE_FAILED_ACTION",
+    }
+
+    sample_yaml = tmp_path / "infra.yaml"
+    sample_yaml.write_text(
+        "storage:\n  public_access: true\n"
+        "iam:\n  actions: ['*']\n"
+        "network:\n  ingress_rules:\n    - port: 22\n      cidr: 0.0.0.0/0\n"
+        "container:\n  privileged: true\n",
+        encoding="utf-8",
+    )
+
+    assert action_fix_sec_001(target_path=str(sample_yaml))["verification_passed"] is True
+    assert action_fix_sec_002(target_path=str(sample_yaml))["verification_passed"] is True
+    assert action_fix_sec_003(target_path=str(sample_yaml))["verification_passed"] is True
+    assert action_fix_sec_004(target_path=str(sample_yaml))["verification_passed"] is True
+    assert action_fix_sec_005(target_path=str(sample_yaml))["verification_passed"] is True
+
+    updated = yaml.safe_load(sample_yaml.read_text(encoding="utf-8"))
+    assert updated["storage"]["public_access"] is False
+    assert updated["storage"]["algorithm"] == "AES-256"
+    assert updated["network"]["ingress_rules"][0]["cidr"] == "10.0.0.0/8"
+    assert updated["container"]["privileged"] is False
+    assert action_simulate_failed_action()["verification_passed"] is False
