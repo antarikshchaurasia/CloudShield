@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { monitoringApi, scannerApi } from '../services/api';
+import { SimulationPanel } from '../components/SimulationPanel';
 import {
   Shield,
   Server,
@@ -176,6 +177,9 @@ export const DashboardPage = () => {
           <span>Cluster: k8s-eu-central-02</span>
         </div>
       </div>
+
+      {/* Interactive Demo Simulation Controls */}
+      <SimulationPanel onSimulationChange={fetchSummary} />
 
       {/* Multi-Cloud Provider Carousel Ribbon */}
       <div className="grid grid-cols-2 md:grid-cols-6 gap-3">
