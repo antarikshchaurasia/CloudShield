@@ -47,7 +47,18 @@ def read_root():
 
 
 @app.get("/health")
-def health_check():
+def health_check(response: Response):
+    if current_mode == "unhealthy":
+        ERRORS_COUNTER.inc()
+        REQUESTS_COUNTER.labels(endpoint="/health", status="500").inc()
+        response.status_code = status.HTTP_500_INTERNAL_SERVER_ERROR
+        return {
+            "status": "unhealthy",
+            "service": "CloudShield-Monitored-Test-App",
+            "error": "Critical: Application health probe failure (Simulated Outage)",
+            "mode": current_mode,
+        }
+
     REQUESTS_COUNTER.labels(endpoint="/health", status="200").inc()
     return {
         "status": "healthy",
