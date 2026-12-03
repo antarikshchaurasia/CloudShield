@@ -63,3 +63,27 @@ def create_resource(
     db.commit()
     db.refresh(resource)
     return resource
+
+
+@router.delete("/{resource_id}")
+def delete_resource(
+    resource_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_admin),
+):
+    resource = db.query(Resource).filter(Resource.id == resource_id).first()
+    if not resource:
+        raise HTTPException(status_code=404, detail="Resource not found")
+    res_name = resource.name
+    db.delete(resource)
+    db.commit()
+    log_audit(
+        db,
+        actor_id=current_user.id,
+        actor_email=current_user.email,
+        action="RESOURCE_DELETED",
+        target=res_name,
+        result="success",
+        details=f"Cascade-removed resource #{resource_id}",
+    )
+    return {"status": "deleted", "resource_id": resource_id}
