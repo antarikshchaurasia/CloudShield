@@ -145,6 +145,37 @@ def run_evaluation_suite():
             "status": "PASSED" if cpu_incident_count == 1 else "FAILED",
         })
 
+        # Experiment 5: Prometheus Alertmanager Webhook Ingestion & Dedup
+        print("[5/6] Measuring Alertmanager Webhook Ingestion & Deduplication...")
+        wh_trials = 5
+        wh_latencies = []
+        wh_payload = {
+            "alerts": [
+                {
+                    "status": "firing",
+                    "labels": {"alertname": "HighErrorRate", "severity": "high"},
+                    "annotations": {"summary": "HTTP error spike > 1/sec"},
+                }
+            ]
+        }
+        for _ in range(wh_trials):
+            start = time.perf_counter()
+            r = client.post("/api/monitoring/webhook", json=wh_payload)
+            if r.status_code == 200:
+                wh_latencies.append((time.perf_counter() - start) * 1000)
+        err_incidents = db.query(Incident).filter(
+            Incident.fingerprint == f"HighErrorRate:{test_res.id}"
+        ).count()
+        avg_wh_ms = sum(wh_latencies) / len(wh_latencies)
+        results.append({
+            "experiment": "Alertmanager Webhook Deduplication",
+            "procedure": "Deliver 5 repeated Alertmanager webhook firing payloads for HighErrorRate",
+            "trials": wh_trials,
+            "success_metric": f"100.0% ({err_incidents} Incident Created)",
+            "avg_latency": f"{avg_wh_ms:.2f} ms",
+            "status": "PASSED" if err_incidents == 1 and len(wh_latencies) == wh_trials else "FAILED",
+        })
+
 
     app.dependency_overrides.clear()
     db.close()
