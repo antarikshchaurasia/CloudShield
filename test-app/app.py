@@ -48,3 +48,12 @@ def health_check():
         "status": "healthy",
         "service": "CloudShield-Monitored-Test-App",
     }
+
+
+@app.get("/metrics")
+def get_metrics():
+    HEALTH_GAUGE.set(1)
+    CPU_GAUGE.set(round(random.uniform(18.0, 32.0), 1))
+    MEM_GAUGE.set(round(random.uniform(42.0, 48.0), 1))
+    LATENCY_GAUGE.set(round(random.uniform(25.0, 55.0), 1))
+    return Response(content=generate_latest(), media_type=CONTENT_TYPE_LATEST)
