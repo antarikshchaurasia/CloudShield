@@ -15,3 +15,10 @@ Services communicate over Compose's internal DNS (`postgres:5432`, `prometheus:9
 ## 3. Containerization & Test Automation (Week 2)
 - Multi-service orchestration in `compose.yaml` (`postgres`, `prometheus`, `test-app`, `backend`, `frontend`).
 - Isolated Pytest runner: `python scripts/run_tests.py` (enforces SQLite in-memory/local fallback).
+
+
+## 4. Allowlisted Remediation Registry & Verification (Week 3)
+`remediation/actions.py` exposes `ACTION_REGISTRY`:
+- `RESTART_TEST_APP` (Scenario A: health polling for up to 5s)
+- `FIX_SEC_001` .. `FIX_SEC_005` (Scenario B: safe YAML key patching)
+- `SIMULATE_FAILED_ACTION` (Verification failure retention gate)
