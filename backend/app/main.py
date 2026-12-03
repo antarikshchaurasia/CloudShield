@@ -12,14 +12,16 @@ from backend.app.core.config import settings
 from backend.app.core.database import init_db, SessionLocal
 from backend.app.api.auth import router as auth_router
 from backend.app.api.resources import router as resources_router
+from backend.app.api.incidents import router as incidents_router
+from backend.app.api.findings import router as findings_router
+from backend.app.api.remediation import router as remediation_router
+from backend.app.api.audit import router as audit_router
 from backend.app.seed import seed_database
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Initialize 7-entity relational schema on startup
     init_db()
-    # Seed default Admin, Operator, and initial resources
     db = SessionLocal()
     try:
         seed_database(db)
@@ -35,7 +37,6 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-# CORS Middleware
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.CORS_ORIGINS,
@@ -66,6 +67,10 @@ def version_check():
 
 app.include_router(auth_router)
 app.include_router(resources_router)
+app.include_router(incidents_router)
+app.include_router(findings_router)
+app.include_router(remediation_router)
+app.include_router(audit_router)
 
 
 if __name__ == "__main__":
