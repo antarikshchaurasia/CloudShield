@@ -1,3 +1,13 @@
 groups:
   - name: cloudshield_alerts
-    rules: []
+    rules:
+      - alert: ApplicationUnavailable
+        expr: app_health_status == 0
+        for: 5s
+        labels:
+          severity: critical
+          resource: test-app-service
+          recommended_action: RESTART_TEST_APP
+        annotations:
+          summary: "Monitored test application health probe failed"
+          description: "app_health_status is 0. Service endpoint /health returned HTTP 500."
