@@ -71,3 +71,26 @@ def test_allowlisted_yaml_patch_actions(tmp_path):
     assert updated["network"]["ingress_rules"][0]["cidr"] == "10.0.0.0/8"
     assert updated["container"]["privileged"] is False
     assert action_simulate_failed_action()["verification_passed"] is False
+
+
+def test_unallowlisted_remediation_action_rejected(client, operator_headers, db_session):
+    from backend.app.models.models import Incident
+
+    inc = Incident(
+        fingerprint="ArbitraryCmdTest:1",
+        resource_id=1,
+        title="Command injection attempt guard",
+        severity="high",
+        status="open",
+    )
+    db_session.add(inc)
+    db_session.commit()
+    db_session.refresh(inc)
+
+    res = client.post(
+        f"/api/incidents/{inc.id}/remediation-requests",
+        json={"action_type": "RM_RF_ROOT_SHELL"},
+        headers=operator_headers,
+    )
+    assert res.status_code == 400
+    assert "not permitted" in res.json()["detail"]
