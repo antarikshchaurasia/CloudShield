@@ -195,3 +195,14 @@ class DashboardSummary(BaseModel):
     recent_metrics: List[TelemetrySnapshot]
     incident_severity_counts: Dict[str, int]
     finding_severity_counts: Dict[str, int]
+
+
+# Simulation Schemas
+class SimulationRequest(BaseModel):
+    mode: str  # 'healthy', 'unhealthy', 'high_cpu', 'high_memory', 'high_error_rate', 'high_latency'
+
+
+class SimulationResponse(BaseModel):
+    status: str
+    current_mode: str
+    message: str
