@@ -164,3 +164,22 @@ class RemediationJobResponse(BaseModel):
     error_details: Optional[str] = None
     created_at: datetime
     executed_at: Optional[datetime] = None
+
+
+# Audit Log Schemas
+class AuditLogResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    actor_id: Optional[int] = None
+    actor_email: str
+    action: str
+    target: str
+    result: str
+    details: Optional[str] = None
+    timestamp: datetime
+
+
+class AuditSummaryResponse(BaseModel):
+    total_events: int
+    by_result: Dict[str, int]
+    by_action: Dict[str, int]
