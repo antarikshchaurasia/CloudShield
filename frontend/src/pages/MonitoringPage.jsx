@@ -171,6 +171,196 @@ export const MonitoringPage = () => {
         </div>
       </div>
 
+      {/* 4 Rich Real-Time Telemetry Charts (2x2 Grid) */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        {/* Chart 1: CPU Utilization (%) */}
+        <div className="cyber-card p-5 rounded-xl">
+          <div className="flex items-center justify-between mb-3">
+            <div>
+              <div className="flex items-center gap-2">
+                <Cpu size={15} className="text-rose-400" />
+                <h3 className="font-heading text-sm font-bold text-white uppercase font-mono">
+                  CPU Utilization (%)
+                </h3>
+              </div>
+              <p className="text-[11px] text-slate-400 font-mono mt-0.5">Cluster aggregate peak load vs threshold</p>
+            </div>
+            <div className="text-right">
+              <span className="text-sm font-bold text-rose-400 font-mono">88.4%</span>
+              <span className="text-[10px] text-slate-500 font-mono block">LIMIT: 80%</span>
+            </div>
           </div>
+
+          <div style={{ width: '100%', height: 180 }}>
+            <ResponsiveContainer>
+              <AreaChart data={cpuChartData} margin={{ top: 5, right: 10, left: -25, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="cpuRoseGradient" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#ef4444" stopOpacity={0.4} />
+                    <stop offset="95%" stopColor="#ef4444" stopOpacity={0.0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" opacity={0.5} />
+                <XAxis dataKey="time" stroke="#64748b" fontSize={10} tickLine={false} />
+                <YAxis stroke="#64748b" fontSize={10} tickLine={false} domain={[0, 100]} />
+                <Tooltip contentStyle={{ backgroundColor: '#0a101f', border: '1px solid #334155', borderRadius: '8px', fontSize: '11px' }} />
+                <Line type="monotone" dataKey="threshold" stroke="#ef4444" strokeDasharray="4 4" dot={false} strokeWidth={1.5} />
+                <Area type="monotone" dataKey="cpu" stroke="#f43f5e" strokeWidth={2.5} fill="url(#cpuRoseGradient)" />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+          <p className="text-[10px] font-mono text-rose-400 mt-2 text-right">Now (Spike 88.4% - Auto-remediation candidate)</p>
+        </div>
+
+        {/* Chart 2: Memory Usage (Cluster) */}
+        <div className="cyber-card p-5 rounded-xl">
+          <div className="flex items-center justify-between mb-3">
+            <div>
+              <div className="flex items-center gap-2">
+                <Server size={15} className="text-emerald-400" />
+                <h3 className="font-heading text-sm font-bold text-white uppercase font-mono">
+                  Memory Usage (Cluster)
+                </h3>
+              </div>
+              <p className="text-[11px] text-slate-400 font-mono mt-0.5">Active pool allocation vs soft headroom</p>
+            </div>
+            <div className="text-right">
+              <span className="text-sm font-bold text-emerald-400 font-mono">4.1 / 6.0 GB</span>
+              <span className="text-[10px] text-slate-500 font-mono block">68% NOMINAL</span>
+            </div>
+          </div>
+
+          <div style={{ width: '100%', height: 180 }}>
+            <ResponsiveContainer>
+              <AreaChart data={memoryChartData} margin={{ top: 5, right: 10, left: -25, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="memEmeraldGradient" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#10b981" stopOpacity={0.4} />
+                    <stop offset="95%" stopColor="#10b981" stopOpacity={0.0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" opacity={0.5} />
+                <XAxis dataKey="time" stroke="#64748b" fontSize={10} tickLine={false} />
+                <YAxis stroke="#64748b" fontSize={10} tickLine={false} domain={[0, 6.5]} />
+                <Tooltip contentStyle={{ backgroundColor: '#0a101f', border: '1px solid #334155', borderRadius: '8px', fontSize: '11px' }} />
+                <Area type="monotone" dataKey="used" stroke="#10b981" strokeWidth={2.5} fill="url(#memEmeraldGradient)" />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+          <p className="text-[10px] font-mono text-slate-500 mt-2">
+            Allocated: 4.1 GB Buffers: 480 MB Cached: 790 MB Available: 1.9 GB
+          </p>
+        </div>
+
+        {/* Chart 3: Throughput & HTTP 5xx Rate */}
+        <div className="cyber-card p-5 rounded-xl">
+          <div className="flex items-center justify-between mb-3">
+            <div>
+              <div className="flex items-center gap-2">
+                <TrendingUp size={15} className="text-cyan-400" />
+                <h3 className="font-heading text-sm font-bold text-white uppercase font-mono">
+                  Throughput & HTTP 5xx
+                </h3>
+              </div>
+              <p className="text-[11px] text-slate-400 font-mono mt-0.5">Rate 420 rps | 5xx threshold &gt; 5.0%</p>
+            </div>
+            <span className="cyber-badge badge-rose text-[10px]">6.2% Max 5xx TRIPPED</span>
+          </div>
+
+          <div style={{ width: '100%', height: 180 }}>
+            <ResponsiveContainer>
+              <BarChart data={throughputData} margin={{ top: 5, right: 10, left: -25, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" opacity={0.5} />
+                <XAxis dataKey="time" stroke="#64748b" fontSize={10} tickLine={false} />
+                <YAxis stroke="#64748b" fontSize={10} tickLine={false} />
+                <Tooltip contentStyle={{ backgroundColor: '#0a101f', border: '1px solid #334155', borderRadius: '8px', fontSize: '11px' }} />
+                <Bar dataKey="rps" fill="#0284c7" radius={[4, 4, 0, 0]} name="Throughput (rps)" />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+          <p className="text-[10px] font-mono text-cyan-400 mt-2">Peak error rate correlates with worker pool threadlock</p>
+        </div>
+
+        {/* Chart 4: Latency Percentiles (p50, p90, p99) */}
+        <div className="cyber-card p-5 rounded-xl">
+          <div className="flex items-center justify-between mb-3">
+            <div>
+              <div className="flex items-center gap-2">
+                <Clock size={15} className="text-indigo-400" />
+                <h3 className="font-heading text-sm font-bold text-white uppercase font-mono">
+                  Latency Distribution
+                </h3>
+              </div>
+              <p className="text-[11px] text-slate-400 font-mono mt-0.5">p50, p90, and p99 SLA envelope over time</p>
+            </div>
+            <span className="cyber-badge badge-rose text-[10px]">410ms p99 DEGRADATION</span>
+          </div>
+
+          <div style={{ width: '100%', height: 180 }}>
+            <ResponsiveContainer>
+              <LineChart data={latencyData} margin={{ top: 5, right: 10, left: -25, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" opacity={0.5} />
+                <XAxis dataKey="time" stroke="#64748b" fontSize={10} tickLine={false} />
+                <YAxis stroke="#64748b" fontSize={10} tickLine={false} domain={[0, 450]} />
+                <Tooltip contentStyle={{ backgroundColor: '#0a101f', border: '1px solid #334155', borderRadius: '8px', fontSize: '11px' }} />
+                <Line type="monotone" dataKey="p50" stroke="#00f0ff" strokeWidth={2} dot={false} name="p50 (86ms)" />
+                <Line type="monotone" dataKey="p90" stroke="#6366f1" strokeWidth={2} dot={false} name="p90 (198ms)" />
+                <Line type="monotone" dataKey="p99" stroke="#f43f5e" strokeWidth={2.5} dot={{ r: 3 }} name="p99 (410ms)" />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+          <div className="flex items-center justify-between text-[10px] font-mono text-slate-500 mt-2">
+            <span className="text-cyan-400">p50: 86ms (Nominal)</span>
+            <span className="text-indigo-400">p90: 198ms</span>
+            <span className="text-rose-400">p99: 410ms (SLA Breach)</span>
+          </div>
+        </div>
+      </div>
+
+      {/* PromQL Alert Diagnostics Section */}
+      <div className="cyber-card p-5 rounded-xl">
+        <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center gap-2">
+            <Terminal size={16} className="text-cyan-400" />
+            <h3 className="font-heading text-sm font-bold text-white uppercase font-mono">
+              Alert Diagnostics (PromQL Inspect)
+            </h3>
+          </div>
+          <button
+            onClick={() => setPromqlModalOpen(!promqlModalOpen)}
+            className="text-xs font-mono text-cyan-400 hover:text-cyan-300"
+          >
+            {promqlModalOpen ? 'Hide Query Console' : 'Open PromQL Console'}
+          </button>
+        </div>
+
+        {promqlModalOpen && (
+          <div className="p-3 rounded-lg bg-slate-900 border border-slate-800 space-y-2 mb-3">
+            <input
+              type="text"
+              value={promqlQuery}
+              onChange={(e) => setPromqlQuery(e.target.value)}
+              className="w-full bg-slate-950 border border-slate-700 rounded p-2 text-xs font-mono text-cyan-300 focus:outline-none"
+            />
+            <div className="flex justify-end gap-2 text-xs font-mono">
+              <button className="btn-cyan text-[11px] py-1 px-3">Execute Query</button>
+            </div>
+          </div>
+        )}
+
+        <div className="space-y-2 text-xs font-mono">
+          <div className="flex items-center justify-between p-2.5 rounded bg-slate-900/60 border border-slate-800">
+            <span className="text-rose-400 font-semibold">ServiceEndpointTimeout</span>
+            <span className="text-slate-400">Target: cloudshield-api:8080 (3 consecutive timeouts)</span>
+            <span className="cyber-badge badge-rose text-[9px]">FIRING</span>
+          </div>
+          <div className="flex items-center justify-between p-2.5 rounded bg-slate-900/60 border border-slate-800">
+            <span className="text-amber-400 font-semibold">HighCPUUtilization</span>
+            <span className="text-slate-400">Target: test-web-service (&gt;80% for 5m)</span>
+            <span className="cyber-badge badge-amber text-[9px]">WARNING</span>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 };
