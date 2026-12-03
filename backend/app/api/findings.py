@@ -36,3 +36,15 @@ def list_findings(
     if rule_id:
         query = query.filter(SecurityFinding.rule_id == rule_id)
     return query.order_by(SecurityFinding.id.asc()).offset(skip).limit(limit).all()
+
+
+@router.get("/{finding_id}", response_model=SecurityFindingResponse)
+def get_finding(
+    finding_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    finding = db.query(SecurityFinding).filter(SecurityFinding.id == finding_id).first()
+    if not finding:
+        raise HTTPException(status_code=404, detail="Security finding not found")
+    return finding
