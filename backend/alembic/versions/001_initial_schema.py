@@ -107,3 +107,18 @@ def upgrade() -> None:
         sa.Column("details", sa.Text(), nullable=True),
         sa.Column("timestamp", sa.DateTime(), nullable=False),
     )
+
+
+def downgrade() -> None:
+    op.drop_table("audit_logs")
+    op.drop_table("remediation_jobs")
+    op.drop_index("idx_incident_fingerprint_status", table_name="incidents")
+    op.drop_table("incidents")
+    op.drop_index("idx_finding_rule_status", table_name="security_findings")
+    op.drop_table("security_findings")
+    op.drop_index("idx_metric_resource_timestamp", table_name="metrics")
+    op.drop_table("metrics")
+    op.drop_index("ix_resources_status", table_name="resources")
+    op.drop_table("resources")
+    op.drop_index("ix_users_email", table_name="users")
+    op.drop_table("users")
