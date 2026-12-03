@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_BASE_URL = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
+const API_BASE_URL = (import.meta.env.VITE_API_URL || 'http://localhost:8000').replace(/\/+$/, '');
 
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,
@@ -50,25 +50,25 @@ export const authApi = {
   },
 };
 
-export const resourcesApi = {
-  list: async (status) => {
-    const params = status ? { status } : {};
-    const res = await apiClient.get('/api/resources', { params });
+export const monitoringApi = {
+  getSummary: async () => {
+    const res = await apiClient.get('/api/monitoring/summary');
     return res.data;
   },
-  getById: async (resourceId) => {
-    const res = await apiClient.get(`/api/resources/${resourceId}`);
+  collect: async () => {
+    const res = await apiClient.post('/api/monitoring/collect');
+    return res.data;
+  },
+  simulate: async (mode) => {
+    const res = await apiClient.post('/api/monitoring/simulate', { mode });
     return res.data;
   },
 };
 
-export const systemApi = {
-  getHealth: async () => {
-    const res = await apiClient.get('/api/health');
-    return res.data;
-  },
-  getVersion: async () => {
-    const res = await apiClient.get('/api/version');
+export const resourcesApi = {
+  list: async (status) => {
+    const params = status ? { status } : {};
+    const res = await apiClient.get('/api/resources', { params });
     return res.data;
   },
 };
