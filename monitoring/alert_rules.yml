@@ -11,3 +11,14 @@ groups:
         annotations:
           summary: "Monitored test application health probe failed"
           description: "app_health_status is 0. Service endpoint /health returned HTTP 500."
+
+      - alert: HighCPUUtilization
+        expr: app_cpu_usage_percent > 80
+        for: 10s
+        labels:
+          severity: high
+          resource: test-app-service
+          recommended_action: RESTART_TEST_APP
+        annotations:
+          summary: "Sustained high CPU usage detected"
+          description: "CPU usage exceeds 80% threshold (measured value > 80%)."
