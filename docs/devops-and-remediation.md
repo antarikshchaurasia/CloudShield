@@ -22,3 +22,12 @@ Services communicate over Compose's internal DNS (`postgres:5432`, `prometheus:9
 - `RESTART_TEST_APP` (Scenario A: health polling for up to 5s)
 - `FIX_SEC_001` .. `FIX_SEC_005` (Scenario B: safe YAML key patching)
 - `SIMULATE_FAILED_ACTION` (Verification failure retention gate)
+
+
+## 5. CI/CD & Single-Command Docker Compose Boot (Week 4)
+- GitHub Actions pipeline (`.github/workflows/ci.yml`): validates Pytest suite, evaluation benchmark, frontend Vite production bundle, and `docker compose config`.
+- Single-command stack boot:
+```bash
+docker compose up --build -d
+python scripts/run_tests.py
+```
