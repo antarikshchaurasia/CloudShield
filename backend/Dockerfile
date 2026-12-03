@@ -1,5 +1,8 @@
 FROM python:3.12-slim
 
+LABEL maintainer="Ashwanik27 <ashwanikverma2712004@gmail.com>"
+ENV PYTHONUNBUFFERED=1
+
 WORKDIR /app
 
 COPY requirements.txt .
