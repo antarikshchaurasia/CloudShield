@@ -9,13 +9,14 @@ from backend.app.models.models import Incident, Metric, Resource, SecurityFindin
 
 
 def parse_prometheus_metrics(raw_text: str) -> Dict[str, float]:
-    """Parse Prometheus plain-text exposition metrics into a float dictionary."""
+    """Parse Prometheus text-format metrics supporting optional labels and scientific values."""
     metrics: Dict[str, float] = {}
     for line in raw_text.splitlines():
         line = line.strip()
         if not line or line.startswith("#"):
             continue
-        match = re.match(r"^([a-zA-Z_:][a-zA-Z0-9_:]*)\s+([0-9\.]+)$", line)
+        match = re.match(r"^([a-zA-Z_:][a-zA-Z0-9_:]*)\s*(\{.*\})?\s+([0-9eE\.\+\-]+)$", line)
         if match:
-            metrics[match.group(1)] = float(match.group(2))
+            metric_name = match.group(1)
+            metrics[metric_name] = float(match.group(3))
     return metrics
