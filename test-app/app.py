@@ -32,21 +32,27 @@ REQUESTS_COUNTER = Counter("http_requests_total", "Total HTTP requests served", 
 ERRORS_COUNTER = Counter("http_errors_total", "Total simulated HTTP error responses")
 LATENCY_GAUGE = Gauge("app_request_latency_ms", "Observed request latency in milliseconds")
 
+current_mode = "healthy"
+
 
 @app.get("/")
 def read_root():
+    REQUESTS_COUNTER.labels(endpoint="/", status="200").inc()
     return {
         "service": "CloudShield-Monitored-Test-App",
         "status": "running",
+        "current_mode": current_mode,
         "endpoints": ["/health", "/metrics"],
     }
 
 
 @app.get("/health")
 def health_check():
+    REQUESTS_COUNTER.labels(endpoint="/health", status="200").inc()
     return {
         "status": "healthy",
         "service": "CloudShield-Monitored-Test-App",
+        "mode": current_mode,
     }
 
 
