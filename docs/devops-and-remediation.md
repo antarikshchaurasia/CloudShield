@@ -10,3 +10,8 @@ To prevent arbitrary code execution or command injection, CloudShield strictly f
 
 ## 2. Week 1 Multi-Container Blueprint
 Services communicate over Compose's internal DNS (`postgres:5432`, `prometheus:9090`, `test-app:8001`, `backend:8000`, `frontend:5173`).
+
+
+## 3. Containerization & Test Automation (Week 2)
+- Multi-service orchestration in `compose.yaml` (`postgres`, `prometheus`, `test-app`, `backend`, `frontend`).
+- Isolated Pytest runner: `python scripts/run_tests.py` (enforces SQLite in-memory/local fallback).
