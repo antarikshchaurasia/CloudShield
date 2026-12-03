@@ -81,6 +81,31 @@ def run_evaluation_suite():
             "status": "PASSED" if outage_detected == outage_trials else "FAILED",
         })
 
+        # Experiment 2: High CPU Threshold Alerting (>80%)
+        print("[2/6] Measuring High CPU Alert Generation MTTD...")
+        cpu_trials = 5
+        cpu_detected = 0
+        cpu_latencies = []
+        for idx in range(cpu_trials):
+            start = time.perf_counter()
+            evaluate_threshold_rules(db, test_res, cpu=89.0 + idx, mem=48.0, health=1.0, latency=45.0)
+            elapsed_ms = (time.perf_counter() - start) * 1000
+            inc = db.query(Incident).filter(
+                Incident.fingerprint == f"HighCPUUtilization:{test_res.id}"
+            ).first()
+            if inc and inc.severity == "high":
+                cpu_detected += 1
+                cpu_latencies.append(elapsed_ms)
+        avg_cpu_ms = sum(cpu_latencies) / len(cpu_latencies)
+        results.append({
+            "experiment": "High CPU Alert Generation",
+            "procedure": "Evaluate sustained CPU > 80% telemetry across 5 intervals",
+            "trials": cpu_trials,
+            "success_metric": f"{(cpu_detected / cpu_trials) * 100:.1f}% ({cpu_detected}/{cpu_trials})",
+            "avg_latency": f"{avg_cpu_ms:.2f} ms",
+            "status": "PASSED" if cpu_detected == cpu_trials else "FAILED",
+        })
+
 
     app.dependency_overrides.clear()
     db.close()
