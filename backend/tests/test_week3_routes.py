@@ -35,3 +35,49 @@ def test_incident_crud_acknowledge_and_resolve(client, admin_headers, operator_h
     assert res_resolved.status_code == 200
     assert res_resolved.json()["status"] == "resolved"
     assert res_resolved.json()["resolved_at"] is not None
+
+
+def test_findings_crud_and_remediation_approval_queue(client, admin_headers, operator_headers):
+    res_find = client.post(
+        "/api/findings",
+        json={
+            "rule_id": "SEC-001",
+            "rule_name": "Public Storage Access",
+            "severity": "high",
+            "resource_id": 2,
+            "target_file": "target_infrastructure.yaml",
+            "evidence": "public_access: true",
+            "recommendation": "Set public_access: false",
+        },
+        headers=admin_headers,
+    )
+    assert res_find.status_code == 200
+    finding_id = res_find.json()["id"]
+
+    # Operator requests remediation job
+    res_job = client.post(
+        f"/api/findings/{finding_id}/remediation-requests",
+        json={"action_type": "FIX_SEC_001", "notes": "Patch public bucket"},
+        headers=operator_headers,
+    )
+    assert res_job.status_code == 200
+    job_id = res_job.json()["id"]
+    assert res_job.json()["status"] == "pending"
+
+    # Duplicate pending job rejected
+    res_dup = client.post(
+        f"/api/findings/{finding_id}/remediation-requests",
+        json={"action_type": "FIX_SEC_001"},
+        headers=operator_headers,
+    )
+    assert res_dup.status_code == 400
+
+    # Operator cannot approve; admin can approve
+    assert client.post(f"/api/remediation/{job_id}/approve", json={"approved": True}, headers=operator_headers).status_code == 403
+    res_app = client.post(
+        f"/api/remediation/{job_id}/approve",
+        json={"approved": True, "comment": "Approved by lead"},
+        headers=admin_headers,
+    )
+    assert res_app.status_code == 200
+    assert res_app.json()["status"] == "approved"
