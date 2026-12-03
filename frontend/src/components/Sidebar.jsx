@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
-export const Sidebar = () => {
+export const Sidebar = ({ mobileOpen = false, onClose }) => {
   const { user } = useAuth();
   const displayName = user?.email?.split('@')[0] || 'Alex Rivera';
 
@@ -43,6 +43,7 @@ export const Sidebar = () => {
         padding: '16px 12px',
         minHeight: 'calc(100vh - 56px)',
       }}
+      className={`${mobileOpen ? "fixed inset-y-14 left-0 z-40 shadow-2xl" : "hidden lg:flex"} flex-shrink-0 transition-transform duration-200`}
     >
       <div>
         {/* Brand Header */}
@@ -69,6 +70,7 @@ export const Sidebar = () => {
               <NavLink
                 key={item.to}
                 to={item.to}
+                onClick={() => onClose && onClose()}
                 className={({ isActive }) => `sidebar-link ${isActive ? 'sidebar-link-active' : ''}`}
               >
                 <div className="flex items-center gap-3">
