@@ -197,3 +197,74 @@ def collect_telemetry_snapshot(db: Session) -> Dict[str, Any]:
         "latency_ms": latency_val,
         "error_rate": error_rate,
     }
+
+
+def get_dashboard_summary(db: Session) -> Dict[str, Any]:
+    resources = db.query(Resource).all()
+    total_res = len(resources)
+    healthy_res = sum(1 for r in resources if r.status == "healthy")
+
+    open_incidents = db.query(Incident).filter(Incident.status.in_(["open", "acknowledged"])).all()
+    active_findings = db.query(SecurityFinding).filter(SecurityFinding.status == "open").all()
+
+    if any(i.severity == "critical" for i in open_incidents) or any(f.severity == "critical" for f in active_findings):
+        system_status = "Critical"
+    elif open_incidents or active_findings or (total_res > healthy_res):
+        system_status = "Degraded"
+    else:
+        system_status = "Healthy"
+
+    inc_counts = {"critical": 0, "high": 0, "medium": 0, "low": 0}
+    for i in open_incidents:
+        sev = i.severity.lower()
+        if sev in inc_counts:
+            inc_counts[sev] += 1
+
+    find_counts = {"critical": 0, "high": 0, "medium": 0, "low": 0}
+    for f in active_findings:
+        sev = f.severity.lower()
+        if sev in find_counts:
+            find_counts[sev] += 1
+
+    recent_metrics = []
+    test_res = db.query(Resource).filter(Resource.name == "test-app-service").first()
+    if test_res:
+        metrics_rows = (
+            db.query(Metric)
+            .filter(Metric.resource_id == test_res.id)
+            .order_by(Metric.timestamp.desc(), Metric.id.desc())
+            .limit(80)
+            .all()
+        )
+        groups: Dict[str, Dict[str, Any]] = {}
+        for m in reversed(metrics_rows):
+            ts = m.timestamp.isoformat()
+            if ts not in groups:
+                groups[ts] = {
+                    "timestamp": m.timestamp,
+                    "cpu_usage": 25.0,
+                    "memory_usage": 45.0,
+                    "latency_ms": 40.0,
+                    "app_health": 1.0,
+                    "error_rate": 0.0,
+                }
+            if m.metric_name == "cpu_usage":
+                groups[ts]["cpu_usage"] = m.value
+            elif m.metric_name == "memory_usage":
+                groups[ts]["memory_usage"] = m.value
+            elif m.metric_name == "latency_ms":
+                groups[ts]["latency_ms"] = m.value
+            elif m.metric_name == "app_health":
+                groups[ts]["app_health"] = m.value
+        recent_metrics = list(groups.values())[-20:]
+
+    return {
+        "total_resources": total_res,
+        "healthy_resources": healthy_res,
+        "open_incidents": len(open_incidents),
+        "active_findings": len(active_findings),
+        "system_status": system_status,
+        "recent_metrics": recent_metrics,
+        "incident_severity_counts": inc_counts,
+        "finding_severity_counts": find_counts,
+    }
