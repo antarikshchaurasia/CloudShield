@@ -271,6 +271,114 @@ export const DashboardPage = () => {
         </div>
       </div>
 
+      {/* Middle Section: CPU 60-min Curve & Workload Health Status */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        {/* CPU Area Chart */}
+        <div className="cyber-card p-5 rounded-xl lg:col-span-2">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <div className="flex items-center gap-2">
+                <Cpu size={16} className="text-cyan-400" />
+                <h3 className="font-heading text-base font-bold text-white">CPU Utilization</h3>
+                <span className="text-xs text-slate-500 font-mono">Last 60 Minutes</span>
+              </div>
+              <p className="text-xs text-slate-400 mt-0.5">Real-time aggregate telemetry across 12 pods</p>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="cyber-badge badge-cyan">42% Current</span>
+              <span className="cyber-badge badge-rose">84% Peak</span>
+            </div>
+          </div>
+
+          <div style={{ width: '100%', height: 210 }}>
+            <ResponsiveContainer>
+              <AreaChart data={cpuTelemetryData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="cpuCyanGradient" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#00f0ff" stopOpacity={0.4} />
+                    <stop offset="95%" stopColor="#00f0ff" stopOpacity={0.0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" opacity={0.5} />
+                <XAxis dataKey="time" stroke="#64748b" fontSize={10} tickLine={false} />
+                <YAxis stroke="#64748b" fontSize={10} tickLine={false} domain={[0, 100]} />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: '#0a101f',
+                    border: '1px solid #334155',
+                    borderRadius: '8px',
+                    fontSize: '11px',
+                    color: '#f8fafc',
+                    fontFamily: 'JetBrains Mono',
+                  }}
+                />
+                <Line type="monotone" dataKey="threshold" stroke="#ef4444" strokeDasharray="4 4" dot={false} strokeWidth={1.5} name="Threshold (80%)" />
+                <Area type="monotone" dataKey="cpu" stroke="#00f0ff" strokeWidth={2.5} fillOpacity={1} fill="url(#cpuCyanGradient)" name="CPU %" />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+          <div className="flex items-center justify-between text-[11px] font-mono text-slate-500 mt-2">
+            <span>Threshold Alerting: 80%</span>
+            <span className="text-rose-400">Spike detected at 10:30 (84%)</span>
+            <span>Current: Nominal (42%)</span>
+          </div>
+        </div>
+
+        {/* Memory & Ingress Latency Progress Gauges */}
+        <div className="space-y-4">
+          <div className="cyber-card p-4 rounded-xl">
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-xs font-bold text-white uppercase font-mono">Memory & Ingress Latency</span>
+              <span className="cyber-badge badge-emerald">P95 NOMINAL</span>
+            </div>
+
+            <div className="space-y-3.5">
+              <div>
+                <div className="flex justify-between text-xs font-mono mb-1">
+                  <span className="text-slate-400">RAM ALLOCATION</span>
+                  <span className="text-cyan-300 font-bold">68% <span className="text-slate-500">/ 5.6GB</span></span>
+                </div>
+                <div className="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+                  <div className="h-full bg-gradient-to-r from-cyan-500 to-indigo-500 rounded-full" style={{ width: '68%' }}></div>
+                </div>
+                <p className="text-[10px] text-slate-500 font-mono mt-1">Avg 3.8GB in-use across nodes</p>
+              </div>
+
+              <div>
+                <div className="flex justify-between text-xs font-mono mb-1">
+                  <span className="text-slate-400">LATENCY (P95)</span>
+                  <span className="text-emerald-400 font-bold">142 <span className="text-slate-500">ms</span></span>
+                </div>
+                <div className="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+                  <div className="h-full bg-emerald-500 rounded-full" style={{ width: '71%' }}></div>
+                </div>
+                <p className="text-[10px] text-slate-500 font-mono mt-1">Below 200ms target threshold</p>
+              </div>
+            </div>
+          </div>
+
+          {/* Workload Health Status */}
+          <div className="cyber-card p-4 rounded-xl">
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-xs font-bold text-white uppercase font-mono">Workload Health Status</span>
+              <span className="text-xs text-slate-400 font-mono">12 Containers</span>
+            </div>
+            
+            <div className="flex h-3 rounded-full overflow-hidden gap-0.5 my-3 bg-slate-900 p-0.5 border border-slate-800">
+              <div className="h-full bg-emerald-500 rounded-l-full" style={{ width: '83%' }} title="10 Healthy"></div>
+              <div className="h-full bg-amber-500" style={{ width: '8.5%' }} title="1 Degraded"></div>
+              <div className="h-full bg-rose-500 rounded-r-full" style={{ width: '8.5%' }} title="1 Down"></div>
+            </div>
+
+            <div className="flex items-center justify-between text-[11px] font-mono text-slate-400">
+              <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-emerald-500"></span> 10 Healthy</span>
+              <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-amber-500"></span> 1 Degraded</span>
+              <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-rose-500"></span> 1 Down</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
           </div>
   );
 };
