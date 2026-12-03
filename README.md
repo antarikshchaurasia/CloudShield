@@ -1,8 +1,9 @@
 # CloudShield
 
-> **AI-Powered Cloud Security Posture Management (CSPM) Platform**
+> **Intelligent Cloud Security, Monitoring and Auto-Remediation Platform (CSPM)**  
+> *Capstone Project (5 Members, 1 Month, ₹0 Mandatory Cloud Spend)*
 
-CloudShield continuously monitors cloud infrastructure, detects misconfigurations and threats, triages security findings, and automates remediation — giving security teams a single pane of glass over their entire cloud estate.
+CloudShield continuously monitors cloud infrastructure, detects misconfigurations and threats, triages security findings, and manages approval-gated remediation — giving security teams a unified pane of glass over their cloud estate.
 
 ---
 
@@ -11,12 +12,10 @@ CloudShield continuously monitors cloud infrastructure, detects misconfiguration
 - [Overview](#overview)
 - [Architecture](#architecture)
 - [Team & Responsibilities](#team--responsibilities)
-- [Project Milestones](#project-milestones)
+- [Backend & Database Architecture (Member 1)](#backend--database-architecture-member-1)
 - [Frontend (Member 2)](#frontend-member-2)
 - [Getting Started](#getting-started)
 - [Environment Variables](#environment-variables)
-- [Contributing](#contributing)
-- [License](#license)
 
 ---
 
@@ -24,29 +23,30 @@ CloudShield continuously monitors cloud infrastructure, detects misconfiguration
 
 | Feature | Detail |
 |---|---|
-| **Stack** | React 18 + Vite (frontend) · FastAPI + MongoDB (backend) |
-| **Auth** | JWT-based, RBAC with `admin` / `operator` / `viewer` roles |
+| **Stack** | React 18 + Vite (frontend) · FastAPI + SQLAlchemy 2.0 + Alembic (backend) |
+| **Database** | PostgreSQL 16 with automatic SQLite (`PRAGMA foreign_keys=ON`) failover |
+| **Auth** | Bcrypt + HS256 JWT, RBAC (`admin` / `operator`) |
 | **Design** | Cyber-dark theme, Tailwind CSS, fully responsive |
-| **Deployment** | Docker-compose, GitHub Actions CI/CD |
 
 ---
 
 ## Architecture
 
-```
-┌─────────────────────────────────────────────────────────┐
-│                     CloudShield                         │
-│                                                         │
-│  ┌──────────────┐        ┌──────────────────────────┐  │
-│  │   Frontend   │◄──────►│       FastAPI Backend     │  │
-│  │  React 18    │  REST  │  JWT · RBAC · MongoDB     │  │
-│  │  Vite · TW   │        │  Incidents · Resources    │  │
-│  └──────────────┘        └──────────────────────────┘  │
-│                                    │                    │
-│                           ┌────────▼────────┐          │
-│                           │   MongoDB Atlas  │          │
-│                           └─────────────────┘          │
-└─────────────────────────────────────────────────────────┘
+```text
+┌─────────────────────────────────────────────────────────────┐
+│                         CloudShield                         │
+│                                                             │
+│  ┌──────────────┐          ┌─────────────────────────────┐  │
+│  │   Frontend   │◄──JWT───►│      FastAPI Backend        │  │
+│  │  React 18    │   REST   │  Auth · RBAC · Resources    │  │
+│  │  Vite · TW   │          │  Incidents · Findings       │  │
+│  └──────────────┘          │  Remediation Queue · Audit  │  │
+│                            └──────────────┬──────────────┘  │
+│                                           │ SQLAlchemy 2.0  │
+│                               ┌───────────▼───────────┐     │
+│                               │ PostgreSQL 16 / SQLite│     │
+│                               └───────────────────────┘     │
+└─────────────────────────────────────────────────────────────┘
 ```
 
 ---
@@ -55,39 +55,28 @@ CloudShield continuously monitors cloud infrastructure, detects misconfiguration
 
 | Member | Role | Primary Deliverables |
 |--------|------|----------------------|
-| **Member 1** | Backend & API Lead | FastAPI, JWT auth, RBAC, MongoDB models, REST endpoints |
+| **Member 1** | Backend & Database Architect | FastAPI gateway, 7-entity SQLAlchemy ORM, FK cascades, JWT/RBAC, Alembic, PG/SQLite failover, seed runner |
 | **Member 2** | Frontend & UI/UX Engineer | React SPA, Tailwind design system, Auth context, Dashboard, Incident triage UI |
-| **Member 3** | Cloud Integrations & Scanner | AWS/GCP/Azure SDK connectors, posture scanner, findings engine |
-| **Member 4** | Remediation & Automation | Remediation playbooks, approval workflow, audit trail |
-| **Member 5** | DevOps & QA | Docker, GitHub Actions CI/CD, Terraform, end-to-end tests |
+| **Member 3** | Cloud Security & Policy Specialist | PyYAML security engine, OWASP compliance rules |
+| **Member 4** | Telemetry Monitoring & Simulation | Instrumented test-app, Prometheus alerts, incident deduplication |
+| **Member 5** | DevOps, Remediation & QA | Allowlisted remediation execution engine, Docker Compose |
 
 ---
 
-## Project Milestones
+## Backend & Database Architecture (Member 1)
 
-### Week 1 — Foundation
-- **Backend:** FastAPI skeleton, JWT auth endpoints, MongoDB connection, seed accounts
-- **Frontend:** Vite + React 18 SPA shell, Tailwind CSS config, responsive Navbar + Sidebar, route hierarchy, `GET /api/health` health probe on the overview page
+All backend & database code lives under `backend/` and `alembic.ini` (see [`docs/database-architecture.md`](docs/database-architecture.md)):
 
-### Week 2 — Auth & Core Dashboard
-- **Backend:** RBAC middleware, resource CRUD endpoints, OpenAPI docs, test suite
-- **Frontend:** Auth Context with JWT persistence, Login screen with 1-click demo buttons, KPI summary cards, main Dashboard with live resource table, ProtectedRoute guards
-
-### Week 3 — Incident Triage & Findings
-- **Backend:** Incidents API, security findings engine, remediation request flow
-- **Frontend:** Incident Triage view, Security Findings inspector with expandable evidence, Remediation Approval Modal with before/after diff viewer
-
-### Week 4 — Polish & Production Hardening
-- **Backend:** Rate limiting, audit log, performance tuning
-- **Frontend:** UI polish, animations, dark-mode refinements, mobile-responsive viewports, toast notifications, error boundaries
+- **Week 1:** Architecture & SRS docs (`docs/`), 7-entity ORM models (`backend/app/models/models.py`), FastAPI health & version probes (`/api/health`, `/api/version`).
+- **Week 2:** Bcrypt password hashing, HS256 JWT tokens, RBAC guards (`get_current_user`, `require_admin`), Resources API (`/api/resources`), base `seed.py`.
+- **Week 3:** REST endpoints for `/api/incidents`, `/api/findings`, `/api/remediation` approval queue, `/api/audit-logs`; `PRAGMA foreign_keys=ON`, `ON DELETE CASCADE` / `SET NULL`, and atomic `transactional()` rollback safety.
+- **Week 4:** Alembic initial migration (`backend/alembic/versions/001_initial_schema.py`), PostgreSQL-to-SQLite dynamic failover (`initialize_engine_with_fallback`), zero-leak session tracking (`get_db` / `managed_session`), GROUP BY SQL aggregations (`backend/app/services/db_metrics_service.py`), `/api/health/db`, and 120-metric batch seeding.
 
 ---
 
 ## Frontend (Member 2)
 
-All frontend code lives under `frontend/`.
-
-### Tech Stack
+All frontend code lives under `frontend/`:
 
 | Library | Purpose |
 |---------|---------|
@@ -98,79 +87,34 @@ All frontend code lives under `frontend/`.
 | Axios | HTTP client with JWT interceptors |
 | Lucide React | Icon set |
 
-### Folder Structure
-
-```
-frontend/
-├── public/
-├── src/
-│   ├── components/        # Shared UI components
-│   │   ├── AppShell.jsx
-│   │   ├── KpiCard.jsx
-│   │   ├── ModuleCard.jsx
-│   │   ├── Navbar.jsx
-│   │   ├── ProtectedRoute.jsx
-│   │   ├── Sidebar.jsx
-│   │   └── StatusBadge.jsx
-│   ├── context/
-│   │   └── AuthContext.jsx  # JWT auth, RBAC flags
-│   ├── pages/
-│   │   ├── DashboardPage.jsx
-│   │   ├── LoginPage.jsx
-│   │   ├── ModulePlaceholderPage.jsx
-│   │   └── OverviewShellPage.jsx
-│   ├── services/
-│   │   ├── api.js           # Axios client + all API calls
-│   │   └── healthService.js
-│   ├── App.jsx
-│   ├── index.css            # Cyber design system (CSS vars + Tailwind)
-│   └── main.jsx
-├── index.html
-├── package.json
-├── tailwind.config.js
-└── vite.config.js
-```
-
 ---
 
 ## Getting Started
 
 ### Prerequisites
 
-- Node.js ≥ 18
 - Python ≥ 3.11
-- MongoDB (local or Atlas)
+- Node.js ≥ 18
+- PostgreSQL 16 (optional — automatically falls back to local SQLite)
 
-### 1. Clone the repo
-
-```bash
-git clone https://github.com/antarikshchaurasia/CloudShield.git
-cd CloudShield
-```
-
-### 2. Backend
+### 1. Backend & Database
 
 ```bash
-cd backend
-python -m venv .venv
-# Windows:
-.venv\Scripts\activate
-# Linux/macOS:
-source .venv/bin/activate
-
-pip install -r requirements.txt
-cp ../.env.example .env   # fill in MONGO_URI, JWT_SECRET, etc.
-python -m uvicorn app.main:app --port 8000 --reload
+pip install -r backend/requirements.txt
+alembic upgrade head
+python backend/app/seed.py
+python -m uvicorn backend.app.main:app --port 8000 --reload
+pytest backend/tests -v
 ```
 
-Seeded demo accounts (created on first startup):
+Seeded demo accounts:
 
 | Email | Password | Role |
 |-------|----------|------|
 | `admin@cloudshield.local` | `Admin@123` | admin |
 | `operator@cloudshield.local` | `Operator@123` | operator |
 
-### 3. Frontend
+### 2. Frontend
 
 ```bash
 cd frontend
@@ -178,45 +122,15 @@ npm install
 npm run dev        # http://localhost:5173
 ```
 
-Production build:
-
-```bash
-npm run build      # outputs to frontend/dist/
-```
-
 ---
 
 ## Environment Variables
 
-Copy `frontend/.env.example` and fill in values:
+Copy `.env.example` to `.env` (and `frontend/.env.example` to `frontend/.env`):
 
 ```env
+DATABASE_URL=sqlite:///./cloudshield.db
+SECRET_KEY=cloudshield-super-secret-jwt-key-replace-in-production-2026
+ACCESS_TOKEN_EXPIRE_MINUTES=1440
 VITE_API_BASE_URL=http://localhost:8000
 ```
-
-Backend env vars (in `backend/.env`):
-
-```env
-MONGO_URI=mongodb://localhost:27017/cloudshield
-JWT_SECRET=your-super-secret-key
-JWT_ALGORITHM=HS256
-ACCESS_TOKEN_EXPIRE_MINUTES=60
-ENVIRONMENT=development
-```
-
----
-
-## Contributing
-
-1. Fork the repo
-2. Create a feature branch: `git checkout -b feat/your-feature`
-3. Commit your changes with descriptive messages
-4. Push to your fork and open a Pull Request against `main`
-
-Please follow the existing code style — ESLint + Prettier for frontend, Black + Ruff for backend.
-
----
-
-## License
-
-MIT © CloudShield Team 2026
