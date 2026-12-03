@@ -96,3 +96,32 @@ def create_incident(
         details=f"Fingerprint={incident.fingerprint}, severity={incident.severity}",
     )
     return incident
+
+
+@router.post("/{incident_id}/acknowledge", response_model=IncidentResponse)
+def acknowledge_incident(
+    incident_id: int,
+    payload: IncidentAcknowledge,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    incident = db.query(Incident).filter(Incident.id == incident_id).first()
+    if not incident:
+        raise HTTPException(status_code=404, detail="Incident not found")
+    if incident.status == "resolved":
+        raise HTTPException(status_code=400, detail="Resolved incidents cannot be acknowledged")
+
+    incident.status = payload.status or "acknowledged"
+    db.commit()
+    db.refresh(incident)
+
+    log_audit(
+        db,
+        actor_id=current_user.id,
+        actor_email=current_user.email,
+        action="INCIDENT_ACKNOWLEDGED",
+        target=f"Incident #{incident.id}: {incident.title}",
+        result="success",
+        details=payload.notes or "Acknowledged by operator",
+    )
+    return incident
