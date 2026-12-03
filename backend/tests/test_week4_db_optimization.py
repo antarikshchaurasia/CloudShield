@@ -82,3 +82,16 @@ def test_group_by_posture_aggregation_queries(db_session):
     assert summary["active_findings"] >= 1
     assert summary["incident_severity_counts"]["critical"] >= 1
     assert summary["finding_severity_counts"]["critical"] >= 1
+
+
+def test_db_health_endpoint_and_idempotent_seeding(client, db_session):
+    res = client.get("/api/health/db")
+    assert res.status_code == 200
+    body = res.json()
+    assert body["connected"] is True
+    assert body["dialect"] in {"sqlite", "postgresql"}
+
+    seed_database(db_session)
+    seed_database(db_session)
+    assert db_session.query(Resource).filter(Resource.name == "test-app-service").count() == 1
+    assert db_session.query(Metric).count() == 120
