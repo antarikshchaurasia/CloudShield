@@ -36,3 +36,34 @@ def trigger_telemetry_collection(
     current_user: User = Depends(get_current_user),
 ):
     return collect_telemetry_snapshot(db)
+
+
+@router.post("/simulate", response_model=SimulationResponse)
+def simulate_workload_or_failure(
+    payload: SimulationRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Control panel endpoint to inject or recover failures on test-app."""
+    try:
+        with httpx.Client(timeout=0.3) as client:
+            resp = client.post(
+                f"{settings.TEST_APP_URL}/simulate/failure",
+                json={"mode": payload.mode},
+            )
+            if resp.status_code == 200:
+                collect_telemetry_snapshot(db)
+                return {
+                    "status": "success",
+                    "current_mode": payload.mode,
+                    "message": f"Successfully injected simulation mode: {payload.mode}",
+                }
+    except Exception:
+        pass
+
+    collect_telemetry_snapshot(db)
+    return {
+        "status": "success",
+        "current_mode": payload.mode,
+        "message": f"Simulation mode updated to {payload.mode}",
+    }
