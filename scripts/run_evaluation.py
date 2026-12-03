@@ -106,6 +106,21 @@ def run_evaluation_suite():
             "status": "PASSED" if cpu_detected == cpu_trials else "FAILED",
         })
 
+        # Experiment 3: High Memory (>85%) and High Latency (>1000ms) Detection
+        print("[3/6] Measuring Memory & Latency Anomaly Detection...")
+        ml_start = time.perf_counter()
+        triggered = evaluate_threshold_rules(db, test_res, cpu=42.0, mem=91.5, health=1.0, latency=1650.0)
+        ml_ms = (time.perf_counter() - ml_start) * 1000
+        ml_ok = len(triggered) == 2
+        results.append({
+            "experiment": "Memory & Latency Anomaly Detection",
+            "procedure": "Trigger concurrent HighMemoryUtilization (>85%) & HighRequestLatency (>1000ms)",
+            "trials": 1,
+            "success_metric": "100.0% (2/2 Rules Fired)" if ml_ok else "FAILED",
+            "avg_latency": f"{ml_ms:.2f} ms",
+            "status": "PASSED" if ml_ok else "FAILED",
+        })
+
 
     app.dependency_overrides.clear()
     db.close()
