@@ -1,4 +1,5 @@
 import logging
+import threading
 from contextlib import contextmanager
 from sqlalchemy import create_engine, event, text
 from sqlalchemy.engine import Engine
@@ -18,20 +19,30 @@ def _enable_sqlite_foreign_keys(dbapi_connection, connection_record):
         cursor.close()
 
 
+def build_engine(target_url: str) -> Engine:
+    """Create SQLAlchemy engine tailored for PostgreSQL pooling or SQLite local thread safety."""
+    if target_url.startswith("sqlite"):
+        return create_engine(
+            target_url,
+            connect_args={"check_same_thread": False},
+        )
+    return create_engine(
+        target_url,
+        pool_size=settings.DB_POOL_SIZE,
+        max_overflow=settings.DB_MAX_OVERFLOW,
+        pool_pre_ping=settings.DB_POOL_PRE_PING,
+    )
+
+
 database_url = settings.DATABASE_URL
-
-connect_args = {}
-if database_url.startswith("sqlite"):
-    connect_args = {"check_same_thread": False}
-
 try:
-    engine = create_engine(database_url, connect_args=connect_args)
+    engine = build_engine(database_url)
     with engine.connect() as conn:
         pass
 except Exception as e:
     logger.warning(f"Could not connect to configured DATABASE_URL ({database_url}): {e}. Falling back to SQLite.")
-    database_url = "sqlite:///./cloudshield.db"
-    engine = create_engine(database_url, connect_args={"check_same_thread": False})
+    database_url = settings.DB_SQLITE_FALLBACK_URL
+    engine = build_engine(database_url)
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
@@ -55,7 +66,6 @@ def init_db():
 
 @contextmanager
 def transactional(db):
-    """Execute a unit of DB work atomically with automatic rollback on failure."""
     try:
         yield db
         db.commit()
@@ -65,7 +75,6 @@ def transactional(db):
 
 
 def check_database_health() -> dict:
-    """Verify active database connectivity and report dialect information."""
     try:
         with engine.connect() as conn:
             conn.execute(text("SELECT 1"))
