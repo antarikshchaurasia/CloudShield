@@ -7,6 +7,10 @@ from backend.app.core.security import get_current_user, require_admin
 from backend.app.models.models import RemediationJob, User
 from backend.app.schemas.schemas import RemediationApproval, RemediationJobResponse
 from backend.app.services.audit_service import log_audit
+from backend.app.services.remediation_service import (
+    approve_remediation_job,
+    execute_remediation_job,
+)
 
 router = APIRouter(prefix="/api/remediation", tags=["Remediation Job Queue"])
 
@@ -45,36 +49,27 @@ def approve_job(
     current_user: User = Depends(require_admin),
 ):
     """Admin-only state transition to approve or reject a queued remediation job."""
-    job = db.query(RemediationJob).filter(RemediationJob.id == job_id).first()
-    if not job:
-        raise HTTPException(status_code=404, detail="Remediation job not found")
-    if job.status != "pending":
-        raise HTTPException(status_code=400, detail=f"Job cannot be approved in current status: {job.status}")
-
-    job.approved_by = current_user.id
-    if payload.approved:
-        job.status = "approved"
-        action_name = "REMEDIATION_APPROVED"
-        res_label = "success"
-    else:
-        job.status = "failed"
-        job.error_details = f"Rejected by admin: {payload.comment or 'No comment'}"
-        action_name = "REMEDIATION_REJECTED"
-        res_label = "rejected"
-
-    db.commit()
-    db.refresh(job)
-
-    log_audit(
-        db,
-        actor_id=current_user.id,
-        actor_email=current_user.email,
-        action=action_name,
-        target=job.target_resource,
-        result=res_label,
-        details=f"Job #{job.id}. Comment: {payload.comment or 'None'}",
+    return approve_remediation_job(
+        db=db,
+        admin_user=current_user,
+        job_id=job_id,
+        approved=payload.approved,
+        comment=payload.comment,
     )
-    return job
+
+
+@router.post("/{job_id}/execute", response_model=RemediationJobResponse)
+def execute_job(
+    job_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_admin),
+):
+    """Admin-only endpoint to execute an approved allowlisted remediation routine."""
+    return execute_remediation_job(
+        db=db,
+        admin_user=current_user,
+        job_id=job_id,
+    )
 
 
 @router.delete("/{job_id}")
