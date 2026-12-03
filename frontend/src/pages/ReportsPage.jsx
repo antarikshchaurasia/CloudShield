@@ -251,6 +251,70 @@ export const ReportsPage = () => {
         </div>
       </div>
 
+      {/* Deep Analytics Charts */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        {/* Weekly Incident Distribution */}
+        <div className="cyber-card p-5 rounded-xl">
+          <div className="flex items-center justify-between mb-3">
+            <div>
+              <h3 className="font-heading text-sm font-bold text-white uppercase font-mono">
+                Weekly Incident Distribution by Severity
+              </h3>
+              <p className="text-[11px] text-slate-400 font-mono mt-0.5">Real-time breakdown of alert ingestion across clusters</p>
+            </div>
+            <span className="text-[10px] font-mono text-emerald-400 font-semibold">Zero critical in Week 4</span>
           </div>
+
+          <div style={{ width: '100%', height: 190 }}>
+            <ResponsiveContainer>
+              <BarChart data={weeklyDistributionData} margin={{ top: 10, right: 10, left: -25, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" opacity={0.5} />
+                <XAxis dataKey="week" stroke="#64748b" fontSize={10} tickLine={false} />
+                <YAxis stroke="#64748b" fontSize={10} tickLine={false} />
+                <Tooltip contentStyle={{ backgroundColor: '#0a101f', border: '1px solid #334155', borderRadius: '8px', fontSize: '11px' }} />
+                <Legend wrapperStyle={{ fontSize: '10px', fontFamily: 'JetBrains Mono' }} />
+                <Bar dataKey="critical" stackId="a" fill="#ef4444" name="Critical" />
+                <Bar dataKey="high" stackId="a" fill="#f59e0b" name="High" />
+                <Bar dataKey="medium" stackId="a" fill="#0284c7" name="Medium" />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+          <p className="text-[10px] font-mono text-emerald-400 mt-2">
+            Weekly Reduction: 42.8% drop from W2 surge
+          </p>
+        </div>
+
+        {/* Findings Convergence Curve */}
+        <div className="cyber-card p-5 rounded-xl">
+          <div className="flex items-center justify-between mb-3">
+            <div>
+              <h3 className="font-heading text-sm font-bold text-white uppercase font-mono">
+                Findings Convergence Curve
+              </h3>
+              <p className="text-[11px] text-slate-400 font-mono mt-0.5">Detected vs Remediated closing the scissors gap</p>
+            </div>
+            <span className="cyber-badge badge-emerald text-[9px]">+66.7% CLEARANCE</span>
+          </div>
+
+          <div style={{ width: '100%', height: 190 }}>
+            <ResponsiveContainer>
+              <LineChart data={convergenceData} margin={{ top: 10, right: 10, left: -25, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" opacity={0.5} />
+                <XAxis dataKey="day" stroke="#64748b" fontSize={10} tickLine={false} />
+                <YAxis stroke="#64748b" fontSize={10} tickLine={false} domain={[0, 25]} />
+                <Tooltip contentStyle={{ backgroundColor: '#0a101f', border: '1px solid #334155', borderRadius: '8px', fontSize: '11px' }} />
+                <Legend wrapperStyle={{ fontSize: '10px', fontFamily: 'JetBrains Mono' }} />
+                <Line type="monotone" dataKey="detected" stroke="#00f0ff" strokeWidth={2.5} dot={{ r: 3 }} name="Detected (17)" />
+                <Line type="monotone" dataKey="remediated" stroke="#10b981" strokeWidth={2.5} dot={{ r: 3 }} name="Remediated (14)" />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+          <div className="flex justify-between text-[10px] font-mono text-slate-500 mt-2">
+            <span>Net unresolved delta: 3 open vulnerabilities</span>
+            <span className="text-emerald-400 font-semibold">Remediation velocity tracking positive</span>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 };
