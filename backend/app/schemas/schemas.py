@@ -74,3 +74,33 @@ class TelemetrySnapshot(BaseModel):
     latency_ms: float
     error_rate: float
     app_health: float
+
+
+# Security Finding Schemas
+class SecurityFindingCreate(BaseModel):
+    rule_id: str
+    rule_name: str
+    severity: str = "high"
+    resource_id: Optional[int] = None
+    target_file: str
+    evidence: str
+    recommendation: str
+
+
+class SecurityFindingStatusUpdate(BaseModel):
+    status: str
+
+
+class SecurityFindingResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    rule_id: str
+    rule_name: str
+    severity: str
+    resource_id: Optional[int] = None
+    target_file: str
+    evidence: str
+    recommendation: str
+    status: str
+    first_detected: datetime
+    last_observed: datetime
