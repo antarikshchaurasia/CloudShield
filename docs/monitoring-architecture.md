@@ -23,3 +23,7 @@
 Supported modes via `POST /simulate/failure` (plus shortcuts `/fail/cpu` & `/fail/memory`):
 - `healthy`, `unhealthy`, `high_cpu`, `high_memory`, `high_error_rate`, `high_latency`
 - Prometheus rules trigger on 5s scrape / 10s sustained evaluation thresholds (`monitoring/alert_rules.yml`).
+
+
+## 3. Fingerprint-Based Incident Deduplication (Week 3)
+`backend/app/services/monitoring_service.py` computes deterministic fingerprints (`<AlertName>:<resource_id>`) inside `_upsert_incident()`. Sustained scrapes or duplicate Alertmanager webhook deliveries update evidence on the active open/acknowledged incident rather than spawning duplicate alerts.
