@@ -135,3 +135,13 @@ def simulate_failure(payload: ModeRequest):
         "current_mode": current_mode,
         "message": f"Simulation mode switched to: {current_mode}",
     }
+
+
+@app.post("/fail/cpu")
+def inject_cpu_spike():
+    return simulate_failure(ModeRequest(mode="high_cpu"))
+
+
+@app.post("/fail/memory")
+def inject_memory_pressure():
+    return simulate_failure(ModeRequest(mode="high_memory"))
