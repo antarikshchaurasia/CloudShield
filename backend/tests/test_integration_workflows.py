@@ -88,3 +88,35 @@ def test_scenario_b_config_remediation_workflow(client, admin_headers, operator_
 
     db_session.refresh(finding)
     assert finding.status == "resolved"
+
+
+def test_failure_retention_when_action_fails(client, admin_headers, operator_headers, db_session):
+    """If remediation fails verification, Incident must remain OPEN."""
+    incident = Incident(
+        fingerprint="UnstableApp:1",
+        resource_id=1,
+        title="Unstable App Failure",
+        severity="high",
+        status="open",
+        evidence="Outage",
+        recommended_action="SIMULATE_FAILED_ACTION",
+    )
+    db_session.add(incident)
+    db_session.commit()
+    db_session.refresh(incident)
+
+    res_req = client.post(
+        f"/api/incidents/{incident.id}/remediation-requests",
+        json={"action_type": "SIMULATE_FAILED_ACTION"},
+        headers=operator_headers,
+    )
+    job_id = res_req.json()["id"]
+
+    res_exec = client.post(f"/api/remediation/{job_id}/execute", headers=admin_headers)
+    assert res_exec.status_code == 200
+    job_data = res_exec.json()
+    assert job_data["status"] == "failed"
+    assert job_data["verification_passed"] is False
+
+    db_session.refresh(incident)
+    assert incident.status == "open"
