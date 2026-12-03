@@ -1,5 +1,6 @@
 from datetime import datetime, timezone
 from typing import Optional
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 from backend.app.models.models import AuditLog
 
@@ -22,7 +23,11 @@ def log_audit(
         details=details,
         timestamp=datetime.now(timezone.utc),
     )
-    db.add(entry)
-    db.commit()
-    db.refresh(entry)
-    return entry
+    try:
+        db.add(entry)
+        db.commit()
+        db.refresh(entry)
+        return entry
+    except SQLAlchemyError:
+        db.rollback()
+        raise
