@@ -24,3 +24,17 @@ def test_postgresql_to_sqlite_dynamic_fallback():
     assert active_url.startswith("sqlite")
     assert engine.dialect.name == "sqlite"
     engine.dispose()
+
+
+def test_zero_leak_managed_session_on_exception():
+    baseline = get_active_session_count()
+    with managed_session() as s:
+        assert get_active_session_count() == baseline + 1
+        assert s is not None
+    assert get_active_session_count() == baseline
+
+    with pytest.raises(ValueError):
+        with managed_session():
+            assert get_active_session_count() == baseline + 1
+            raise ValueError("Forced failure inside session")
+    assert get_active_session_count() == baseline
