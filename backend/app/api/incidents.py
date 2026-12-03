@@ -48,3 +48,51 @@ def get_incident(
     if not incident:
         raise HTTPException(status_code=404, detail="Incident not found")
     return incident
+
+
+@router.post("", response_model=IncidentResponse)
+def create_incident(
+    payload: IncidentCreate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    if payload.resource_id is not None:
+        res = db.query(Resource).filter(Resource.id == payload.resource_id).first()
+        if not res:
+            raise HTTPException(status_code=404, detail="Referenced resource not found")
+
+    existing = db.query(Incident).filter(
+        Incident.fingerprint == payload.fingerprint,
+        Incident.status.in_(["open", "acknowledged"]),
+    ).first()
+    if existing:
+        existing.evidence = payload.evidence or existing.evidence
+        db.commit()
+        db.refresh(existing)
+        return existing
+
+    incident = Incident(
+        fingerprint=payload.fingerprint,
+        resource_id=payload.resource_id,
+        title=payload.title,
+        description=payload.description,
+        severity=payload.severity,
+        status="open",
+        evidence=payload.evidence,
+        recommended_action=payload.recommended_action,
+        created_at=datetime.now(timezone.utc),
+    )
+    db.add(incident)
+    db.commit()
+    db.refresh(incident)
+
+    log_audit(
+        db,
+        actor_id=current_user.id,
+        actor_email=current_user.email,
+        action="INCIDENT_CREATED",
+        target=f"Incident #{incident.id}: {incident.title}",
+        result="success",
+        details=f"Fingerprint={incident.fingerprint}, severity={incident.severity}",
+    )
+    return incident
