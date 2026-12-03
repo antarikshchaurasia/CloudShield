@@ -105,6 +105,20 @@ def evaluate_threshold_rules(
             )
         )
 
+    if mem > 85.0:
+        triggered.append(
+            _upsert_incident(
+                db=db,
+                fingerprint=f"HighMemoryUtilization:{resource.id}",
+                resource_id=resource.id,
+                title="High Memory Utilization Alert",
+                description=f"Memory utilization sustained above 85% threshold at {mem:.1f}%.",
+                severity="high",
+                evidence=f"memory_usage = {mem:.1f}% (Threshold: 85.0%)",
+                recommended_action="RESTART_TEST_APP",
+            )
+        )
+
     if latency > 1000.0:
         triggered.append(
             _upsert_incident(
