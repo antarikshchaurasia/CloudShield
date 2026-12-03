@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Optional
+from typing import Optional, List, Dict
 from pydantic import BaseModel, ConfigDict
 
 
@@ -49,3 +49,28 @@ class ResourceResponse(ResourceBase):
     model_config = ConfigDict(from_attributes=True)
     id: int
     last_seen: datetime
+
+
+# Metric Schemas
+class MetricCreate(BaseModel):
+    resource_id: int
+    metric_name: str
+    value: float
+
+
+class MetricResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    resource_id: int
+    metric_name: str
+    value: float
+    timestamp: datetime
+
+
+class TelemetrySnapshot(BaseModel):
+    timestamp: datetime
+    cpu_usage: float
+    memory_usage: float
+    latency_ms: float
+    error_rate: float
+    app_health: float
