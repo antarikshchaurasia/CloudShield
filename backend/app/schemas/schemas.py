@@ -135,3 +135,32 @@ class IncidentResponse(BaseModel):
 class IncidentAcknowledge(BaseModel):
     status: str = "acknowledged"
     notes: Optional[str] = None
+
+
+# Remediation Job Record Schemas
+class RemediationRequest(BaseModel):
+    action_type: str
+    notes: Optional[str] = None
+
+
+class RemediationApproval(BaseModel):
+    approved: bool = True
+    comment: Optional[str] = None
+
+
+class RemediationJobResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    incident_id: Optional[int] = None
+    finding_id: Optional[int] = None
+    target_resource: str
+    action_type: str
+    status: str
+    requested_by: int
+    approved_by: Optional[int] = None
+    before_evidence: Optional[str] = None
+    after_evidence: Optional[str] = None
+    verification_passed: bool
+    error_details: Optional[str] = None
+    created_at: datetime
+    executed_at: Optional[datetime] = None
