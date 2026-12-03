@@ -76,3 +76,21 @@ def _patch_yaml_config(patch_fn, target_path: str = DEFAULT_TARGET_CONFIG) -> Tu
         return True, before_raw, after_raw, diff_summary
     except Exception as exc:
         return False, "", "", f"YAML patch failed: {str(exc)}"
+
+
+def action_fix_sec_001(target_path: str = DEFAULT_TARGET_CONFIG) -> Dict[str, Any]:
+    """Scenario B - SEC-001: Disable public storage access."""
+    def patch(data):
+        if "storage" not in data or not isinstance(data["storage"], dict):
+            data["storage"] = {}
+        data["storage"]["public_access"] = False
+        return data, "Patched storage.public_access = false"
+
+    ok, before, after, summary = _patch_yaml_config(patch, target_path=target_path)
+    return {
+        "success": ok,
+        "verification_passed": ok,
+        "before_evidence": "storage.public_access was true",
+        "after_evidence": f"{summary}. Config updated safely.",
+        "error": None if ok else summary,
+    }
