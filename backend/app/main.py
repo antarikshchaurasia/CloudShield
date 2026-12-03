@@ -58,6 +58,11 @@ def health_check():
     }
 
 
+@app.get("/api/health/db", tags=["System"])
+def database_health_check():
+    return check_database_health()
+
+
 @app.get("/api/version", tags=["System"])
 def version_check():
     return {
