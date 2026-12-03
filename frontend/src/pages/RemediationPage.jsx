@@ -20,10 +20,12 @@ import {
   FileDiff
 } from 'lucide-react';
 import { DiffViewerModal } from '../components/DiffViewerModal';
+import { useToast } from '../components/ToastNotification';
 
 export const RemediationPage = () => {
   const [selectedJob, setSelectedJob] = useState('REM-109');
   const [showDiffModal, setShowDiffModal] = useState(false);
+  const { showToast } = useToast();
   const [copied, setCopied] = useState(false);
   const [executing, setExecuting] = useState(false);
   const [statusState, setStatusState] = useState('PENDING_APPROVAL'); // 'PENDING_APPROVAL', 'EXECUTING', 'COMPLETED'
@@ -95,6 +97,7 @@ export const RemediationPage = () => {
 
     setExecuting(false);
     setStatusState('COMPLETED');
+    showToast(`Remediation ${selectedJob} executed and health probes verified.`, 'success');
   };
 
   const handleClearLogs = () => {
