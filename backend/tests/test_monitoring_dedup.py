@@ -4,14 +4,18 @@ import yaml
 from fastapi.testclient import TestClient
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
+_TEST_APP_MODULE = None
 
 
 def _load_test_app():
-    app_file = REPO_ROOT / "test-app" / "app.py"
-    spec = importlib.util.spec_from_file_location("cloudshield_test_app", app_file)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+    global _TEST_APP_MODULE
+    if _TEST_APP_MODULE is None:
+        app_file = REPO_ROOT / "test-app" / "app.py"
+        spec = importlib.util.spec_from_file_location("cloudshield_test_app", app_file)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        _TEST_APP_MODULE = module
+    return _TEST_APP_MODULE
 
 
 def test_test_app_baseline_health_and_metrics():
