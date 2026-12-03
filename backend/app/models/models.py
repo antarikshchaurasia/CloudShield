@@ -22,7 +22,7 @@ class User(Base):
     # Relationships
     requested_remediations = relationship("RemediationJob", foreign_keys="RemediationJob.requested_by", back_populates="requester")
     approved_remediations = relationship("RemediationJob", foreign_keys="RemediationJob.approved_by", back_populates="approver")
-    audit_logs = relationship("AuditLog", back_populates="actor")
+    audit_logs = relationship("AuditLog", back_populates="actor", passive_deletes=True)
 
 
 class Resource(Base):
