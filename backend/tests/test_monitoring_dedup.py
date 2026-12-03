@@ -93,3 +93,20 @@ app_request_latency_ms 1420.5
     )
     assert len(triggered) == 3
     assert db_session.query(Incident).count() == 3
+
+
+def test_fingerprint_deduplication_prevents_alert_fatigue(db_session):
+    from backend.app.models.models import Incident, Resource
+    from backend.app.services.monitoring_service import evaluate_threshold_rules
+
+    res = db_session.query(Resource).first()
+    for step in range(10):
+        evaluate_threshold_rules(
+            db_session, res, cpu=88.0 + step * 0.5, mem=45.0, health=1.0, latency=40.0
+        )
+
+    matches = db_session.query(Incident).filter(
+        Incident.fingerprint == f"HighCPUUtilization:{res.id}"
+    ).all()
+    assert len(matches) == 1
+    assert "92.5%" in matches[0].evidence
