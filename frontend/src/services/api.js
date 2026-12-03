@@ -102,3 +102,24 @@ export const scannerApi = {
   triggerScan: (targetFile) => findingsApi.scan(targetFile),
   getFindings: (status, severity) => findingsApi.list(status, severity),
 };
+
+export const incidentsApi = {
+  list: async (status, severity) => {
+    const params = {};
+    if (status) params.status = status;
+    if (severity) params.severity = severity;
+    const res = await apiClient.get('/api/incidents', { params });
+    return res.data;
+  },
+  acknowledge: async (incidentId) => {
+    const res = await apiClient.post(`/api/incidents/${incidentId}/acknowledge`, { status: 'acknowledged' });
+    return res.data;
+  },
+  requestRemediation: async (incidentId, actionType, notes) => {
+    const res = await apiClient.post(`/api/incidents/${incidentId}/remediation-requests`, {
+      action_type: actionType,
+      notes,
+    });
+    return res.data;
+  },
+};
