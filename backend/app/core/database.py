@@ -1,21 +1,31 @@
-import os
 import logging
-from sqlalchemy import create_engine
+from contextlib import contextmanager
+from sqlalchemy import create_engine, event, text
+from sqlalchemy.engine import Engine
 from sqlalchemy.orm import declarative_base, sessionmaker
 from backend.app.core.config import settings
 
 logger = logging.getLogger(__name__)
 
+
+@event.listens_for(Engine, "connect")
+def _enable_sqlite_foreign_keys(dbapi_connection, connection_record):
+    """Ensure SQLite enforces ON DELETE CASCADE / SET NULL identically to PostgreSQL."""
+    module_name = type(dbapi_connection).__module__
+    if "sqlite3" in module_name:
+        cursor = dbapi_connection.cursor()
+        cursor.execute("PRAGMA foreign_keys=ON")
+        cursor.close()
+
+
 database_url = settings.DATABASE_URL
 
-# Handle SQLite vs Postgres connection args
 connect_args = {}
 if database_url.startswith("sqlite"):
     connect_args = {"check_same_thread": False}
 
 try:
     engine = create_engine(database_url, connect_args=connect_args)
-    # Test connection
     with engine.connect() as conn:
         pass
 except Exception as e:
@@ -26,12 +36,14 @@ except Exception as e:
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
 
+
 def get_db():
     db = SessionLocal()
     try:
         yield db
     finally:
         db.close()
+
 
 def init_db():
     from backend.app.models import models  # noqa: F401
