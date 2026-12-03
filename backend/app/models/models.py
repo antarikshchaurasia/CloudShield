@@ -30,23 +30,23 @@ class Resource(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     name = Column(String(255), unique=True, index=True, nullable=False)
-    resource_type = Column(String(100), nullable=False)  # 'application', 'storage_config', 'network_config', 'container_spec'
+    resource_type = Column(String(100), nullable=False)
     endpoint_or_path = Column(String(500), nullable=True)
-    status = Column(String(50), default="healthy", index=True, nullable=False)  # 'healthy', 'degraded', 'unhealthy'
+    status = Column(String(50), default="healthy", index=True, nullable=False)
     last_seen = Column(DateTime, default=utcnow, onupdate=utcnow, nullable=False)
 
     # Relationships
-    metrics = relationship("Metric", back_populates="resource", cascade="all, delete-orphan")
-    findings = relationship("SecurityFinding", back_populates="resource")
-    incidents = relationship("Incident", back_populates="resource")
+    metrics = relationship("Metric", back_populates="resource", cascade="all, delete-orphan", passive_deletes=True)
+    findings = relationship("SecurityFinding", back_populates="resource", cascade="all, delete-orphan", passive_deletes=True)
+    incidents = relationship("Incident", back_populates="resource", cascade="all, delete-orphan", passive_deletes=True)
 
 
 class Metric(Base):
     __tablename__ = "metrics"
 
     id = Column(Integer, primary_key=True, index=True)
-    resource_id = Column(Integer, ForeignKey("resources.id"), nullable=False, index=True)
-    metric_name = Column(String(100), nullable=False, index=True)  # 'cpu_usage', 'memory_usage', 'app_health', 'error_rate', 'latency_ms'
+    resource_id = Column(Integer, ForeignKey("resources.id", ondelete="CASCADE"), nullable=False, index=True)
+    metric_name = Column(String(100), nullable=False, index=True)
     value = Column(Float, nullable=False)
     timestamp = Column(DateTime, default=utcnow, index=True, nullable=False)
 
@@ -61,14 +61,14 @@ class SecurityFinding(Base):
     __tablename__ = "security_findings"
 
     id = Column(Integer, primary_key=True, index=True)
-    rule_id = Column(String(50), index=True, nullable=False)  # 'SEC-001', 'SEC-002', etc.
+    rule_id = Column(String(50), index=True, nullable=False)
     rule_name = Column(String(255), nullable=False)
-    severity = Column(String(50), nullable=False, index=True)  # 'critical', 'high', 'medium', 'low'
+    severity = Column(String(50), nullable=False, index=True)
     resource_id = Column(Integer, ForeignKey("resources.id"), nullable=True)
     target_file = Column(String(500), nullable=False)
     evidence = Column(Text, nullable=False)
     recommendation = Column(Text, nullable=False)
-    status = Column(String(50), default="open", index=True, nullable=False)  # 'open', 'resolved'
+    status = Column(String(50), default="open", index=True, nullable=False)
     first_detected = Column(DateTime, default=utcnow, nullable=False)
     last_observed = Column(DateTime, default=utcnow, onupdate=utcnow, nullable=False)
 
@@ -80,14 +80,14 @@ class Incident(Base):
     __tablename__ = "incidents"
 
     id = Column(Integer, primary_key=True, index=True)
-    fingerprint = Column(String(255), index=True, nullable=False)  # unique active key: 'rule_name + resource_id'
+    fingerprint = Column(String(255), index=True, nullable=False)
     resource_id = Column(Integer, ForeignKey("resources.id"), nullable=True, index=True)
     title = Column(String(255), nullable=False)
     description = Column(Text, nullable=True)
-    severity = Column(String(50), default="high", index=True, nullable=False)  # 'critical', 'high', 'medium', 'low'
-    status = Column(String(50), default="open", index=True, nullable=False)  # 'open', 'acknowledged', 'resolved'
+    severity = Column(String(50), default="high", index=True, nullable=False)
+    status = Column(String(50), default="open", index=True, nullable=False)
     evidence = Column(Text, nullable=True)
-    recommended_action = Column(String(100), nullable=True)  # 'RESTART_TEST_APP', etc.
+    recommended_action = Column(String(100), nullable=True)
     created_at = Column(DateTime, default=utcnow, index=True, nullable=False)
     resolved_at = Column(DateTime, nullable=True)
 
@@ -102,8 +102,8 @@ class RemediationJob(Base):
     incident_id = Column(Integer, ForeignKey("incidents.id"), nullable=True)
     finding_id = Column(Integer, ForeignKey("security_findings.id"), nullable=True)
     target_resource = Column(String(255), nullable=False)
-    action_type = Column(String(100), nullable=False)  # allowlisted identifier
-    status = Column(String(50), default="pending", index=True, nullable=False)  # 'pending', 'approved', 'executing', 'succeeded', 'failed', 'timed_out'
+    action_type = Column(String(100), nullable=False)
+    status = Column(String(50), default="pending", index=True, nullable=False)
     requested_by = Column(Integer, ForeignKey("users.id"), nullable=False)
     approved_by = Column(Integer, ForeignKey("users.id"), nullable=True)
     before_evidence = Column(Text, nullable=True)
@@ -127,7 +127,7 @@ class AuditLog(Base):
     actor_email = Column(String(255), nullable=False)
     action = Column(String(100), nullable=False, index=True)
     target = Column(String(255), nullable=False)
-    result = Column(String(50), nullable=False, index=True)  # 'success', 'failure', 'rejected'
+    result = Column(String(50), nullable=False, index=True)
     details = Column(Text, nullable=True)
     timestamp = Column(DateTime, default=utcnow, index=True, nullable=False)
 
