@@ -153,3 +153,21 @@ python test-app/app.py
 # Run Member 4 telemetry & deduplication benchmark
 python scripts/run_evaluation.py
 ```
+
+---
+
+## DevOps, Allowlisted Remediation & CI/CD (Member 5)
+
+All container orchestration, safe auto-remediation execution, QA integration suites, and CI/CD pipelines live in:
+
+- **Multi-Container Orchestration (`compose.yaml`, `Dockerfiles`):** Single-command stack orchestrating `postgres`, `prometheus`, `test-app`, `backend`, and Nginx `frontend` with healthchecks.
+- **Allowlisted Remediation Engine (`remediation/actions.py` & `backend/app/services/remediation_service.py`):** Enforces `ACTION_REGISTRY` allowlist (`RESTART_TEST_APP`, `FIX_SEC_001`..`005`), admin approval/execute gate (`POST /api/remediation/{job_id}/execute`), and closed-loop post-action verification.
+- **CI/CD & QA Suite (`.github/workflows/ci.yml`, `scripts/run_tests.py`, `backend/tests/test_integration_workflows.py`):** Automated Pytest validation, Vite production build checks, and `docker compose config` verification.
+
+```bash
+# Single-command Docker stack boot
+docker compose up --build -d
+
+# Run full QA suite with isolated SQLite fallback
+python scripts/run_tests.py
+```
