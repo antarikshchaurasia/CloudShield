@@ -109,3 +109,23 @@ def check_database_health() -> dict:
             "dialect": engine.dialect.name,
             "error": str(exc),
         }
+
+
+@contextmanager
+def managed_session():
+    """Standalone session context manager mirroring FastAPI get_db() lifecycle."""
+    gen = get_db()
+    db = next(gen)
+    try:
+        yield db
+    except Exception as exc:
+        try:
+            gen.throw(exc)
+        except Exception:
+            pass
+        raise
+    finally:
+        try:
+            next(gen, None)
+        except StopIteration:
+            pass
