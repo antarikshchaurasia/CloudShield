@@ -10,8 +10,12 @@ class Settings(BaseSettings):
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 1440  # 24 hours
 
-    # Database
+    # Database & Connection Pool Settings
     DATABASE_URL: str = "sqlite:///./cloudshield.db"
+    DB_SQLITE_FALLBACK_URL: str = "sqlite:///./cloudshield.db"
+    DB_POOL_SIZE: int = 10
+    DB_MAX_OVERFLOW: int = 20
+    DB_POOL_PRE_PING: bool = True
 
     # Services
     PROMETHEUS_URL: str = "http://localhost:9090"
