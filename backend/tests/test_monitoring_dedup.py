@@ -155,3 +155,18 @@ def test_monitoring_api_endpoints_and_webhook_dedup(client, operator_headers, db
     assert r_hook.status_code == 200
     assert r_hook.json()["firing_processed"] == 2
     assert db_session.query(Incident).filter(Incident.title == "Prometheus Alert: ApplicationUnavailable").count() == 1
+
+
+def test_resolved_incident_allows_fresh_fingerprint_recreation(db_session):
+    from backend.app.models.models import Incident, Resource
+    from backend.app.services.monitoring_service import evaluate_threshold_rules
+
+    res = db_session.query(Resource).first()
+    evaluate_threshold_rules(db_session, res, cpu=94.0, mem=40.0, health=1.0, latency=30.0)
+    first = db_session.query(Incident).filter(Incident.fingerprint == f"HighCPUUtilization:{res.id}").first()
+    first.status = "resolved"
+    db_session.commit()
+
+    evaluate_threshold_rules(db_session, res, cpu=95.0, mem=40.0, health=1.0, latency=30.0)
+    all_cpu = db_session.query(Incident).filter(Incident.fingerprint == f"HighCPUUtilization:{res.id}").all()
+    assert len(all_cpu) == 2
