@@ -43,7 +43,49 @@ def _setup_isolated_benchmark_db():
 
 
 def run_evaluation_suite():
-    print("CloudShield Telemetry & Deduplication Benchmark Harness initialized.")
+    print("=" * 70)
+    print("CloudShield Member 4 Telemetry & Deduplication Empirical Benchmark")
+    print("=" * 70)
+
+    bench_engine, db, test_res = _setup_isolated_benchmark_db()
+    app.dependency_overrides[get_db] = lambda: db
+    results = []
+
+    with TestClient(app) as client:
+        op_headers = {
+            "Authorization": f"Bearer {create_access_token({'sub': 'admin@cloudshield.local', 'role': 'admin'})}"
+        }
+
+        # Experiment 1: Application Outage Detection Rate & MTTD
+        print("[1/6] Measuring Application Outage Detection & MTTD...")
+        outage_trials = 5
+        outage_detected = 0
+        outage_latencies = []
+        for _ in range(outage_trials):
+            start = time.perf_counter()
+            evaluate_threshold_rules(db, test_res, cpu=22.0, mem=45.0, health=0.0, latency=800.0)
+            elapsed_ms = (time.perf_counter() - start) * 1000
+            inc = db.query(Incident).filter(
+                Incident.fingerprint == f"ApplicationUnavailable:{test_res.id}"
+            ).first()
+            if inc and inc.severity == "critical":
+                outage_detected += 1
+                outage_latencies.append(elapsed_ms)
+        avg_outage_ms = sum(outage_latencies) / len(outage_latencies)
+        results.append({
+            "experiment": "Application Outage Detection (MTTD)",
+            "procedure": "Inject app_health_status=0.0 telemetry across 5 consecutive intervals",
+            "trials": outage_trials,
+            "success_metric": f"{(outage_detected / outage_trials) * 100:.1f}% ({outage_detected}/{outage_trials})",
+            "avg_latency": f"{avg_outage_ms:.2f} ms",
+            "status": "PASSED" if outage_detected == outage_trials else "FAILED",
+        })
+
+
+    app.dependency_overrides.clear()
+    db.close()
+    bench_engine.dispose()
+    return results
 
 
 if __name__ == "__main__":
