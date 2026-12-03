@@ -15,6 +15,7 @@ import {
   Radio,
   ExternalLink
 } from 'lucide-react';
+import { useToast } from '../components/ToastNotification';
 
 export const SettingsPage = () => {
   const [activeTab, setActiveTab] = useState('monitoring');
@@ -23,11 +24,13 @@ export const SettingsPage = () => {
   const [probeTimeout, setProbeTimeout] = useState(1500);
   const [err5xxThreshold, setErr5xxThreshold] = useState(5.0);
   const [saveMessage, setSaveMessage] = useState('');
+  const { showToast } = useToast();
 
   const handleSave = () => {
     setSaveMessage('Synchronizing new thresholds to Prometheus operator configmap...');
     setTimeout(() => {
       setSaveMessage('✓ Configurations saved & applied live to telemetry pipeline.');
+      showToast('Prometheus threshold configs saved live.', 'success');
       setTimeout(() => setSaveMessage(''), 4000);
     }, 1000);
   };

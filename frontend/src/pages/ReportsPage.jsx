@@ -26,9 +26,11 @@ import {
   CartesianGrid,
   Legend
 } from 'recharts';
+import { useToast } from '../components/ToastNotification';
 
 export const ReportsPage = () => {
   const [downloadMsg, setDownloadMsg] = useState('');
+  const { showToast } = useToast();
 
   const weeklyDistributionData = [
     { week: 'Week 1', critical: 3, high: 6, medium: 14 },
@@ -49,6 +51,7 @@ export const ReportsPage = () => {
     setDownloadMsg(`Generating cryptographically signed ${format} for ${pkgName}...`);
     setTimeout(() => {
       setDownloadMsg(`✓ ${pkgName} (${format}) generated and downloaded.`);
+      showToast(`${pkgName} (${format}) ready.`, 'success');
       setTimeout(() => setDownloadMsg(''), 4000);
     }, 1000);
   };
