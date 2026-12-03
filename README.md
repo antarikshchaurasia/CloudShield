@@ -134,3 +134,22 @@ SECRET_KEY=cloudshield-super-secret-jwt-key-replace-in-production-2026
 ACCESS_TOKEN_EXPIRE_MINUTES=1440
 VITE_API_BASE_URL=http://localhost:8000
 ```
+
+---
+
+## Telemetry Monitoring, Simulation & Evaluation (Member 4)
+
+All telemetry simulation, Prometheus alert rules, incident deduplication, and MTTD benchmarking live in:
+
+- **Instrumented Test Microservice (`test-app/app.py`):** Runs on port `8001` with `/health`, `/metrics`, `/simulate/status`, `/simulate/failure`, `/fail/cpu`, `/fail/memory`, and `/simulate/recover`.
+- **Prometheus & Alert Rules (`monitoring/`):** `prometheus.yml` (`5s` scrape interval) and `alert_rules.yml` (`ApplicationUnavailable`, `HighCPUUtilization`, `HighMemoryUtilization`, `HighErrorRate`, `HighRequestLatency`).
+- **Deduplication Engine & Monitoring API:** `backend/app/services/monitoring_service.py` and `backend/app/api/monitoring.py` (`/api/monitoring/summary`, `/collect`, `/simulate`, `/webhook`).
+- **Benchmark Harness (`scripts/run_evaluation.py`):** Evaluates MTTD and fingerprint deduplication ratio into `docs/evaluation-results.md`.
+
+```bash
+# Run monitored microservice on port 8001
+python test-app/app.py
+
+# Run Member 4 telemetry & deduplication benchmark
+python scripts/run_evaluation.py
+```
