@@ -379,6 +379,313 @@ export const DashboardPage = () => {
         </div>
       </div>
 
+      {/* Cyber Security Command Center: Neural Risk Correlation Section */}
+      <div className="cyber-card p-6 rounded-xl border-cyan-500/20 relative overflow-hidden">
+        <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse"></span>
+              <h2 className="font-heading text-lg font-bold text-white tracking-tight">
+                Autonomous Risk Correlation & Attack Surface
+              </h2>
+            </div>
+            <p className="text-xs text-slate-400 mt-0.5">
+              Graph-based correlation linking configuration breaches to live telemetry thresholds
+            </p>
           </div>
+          <span className="cyber-badge badge-cyan">Real-time Risk Correlation Engine</span>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          {/* Left: Asset Risk Breakdown */}
+          <div className="lg:col-span-4 space-y-3">
+            <div className="mb-2">
+              <span className="text-[11px] font-mono text-slate-500">SHOWING RESULTS FROM ALL PROVIDERS</span>
+              <div className="flex items-baseline gap-2 mt-1">
+                <span className="font-heading text-3xl font-extrabold text-white">3,925</span>
+                <span className="text-slate-400 text-sm font-mono">/ 50.8k Total Assets at Risk</span>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2 text-xs font-mono">
+              <div className="p-2.5 rounded-lg bg-slate-900/80 border border-slate-800">
+                <span className="text-slate-400 text-[10px] block">COMPUTE | 20.7K</span>
+                <span className="text-cyan-400 font-bold text-sm">8,025 at Risk</span>
+              </div>
+              <div className="p-2.5 rounded-lg bg-slate-900/80 border border-slate-800">
+                <span className="text-slate-400 text-[10px] block">IDENTITY | 9,646</span>
+                <span className="text-indigo-400 font-bold text-sm">2,457 at Risk</span>
+              </div>
+              <div className="p-2.5 rounded-lg bg-slate-900/80 border border-slate-800">
+                <span className="text-slate-400 text-[10px] block">CODE | 8,743</span>
+                <span className="text-emerald-400 font-bold text-sm">1,028 at Risk</span>
+              </div>
+              <div className="p-2.5 rounded-lg bg-slate-900/80 border border-slate-800">
+                <span className="text-slate-400 text-[10px] block">NETWORK | 5,210</span>
+                <span className="text-amber-400 font-bold text-sm">1,146 at Risk</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Center: Glowing Cybernetic Node */}
+          <div className="lg:col-span-4 flex flex-col items-center justify-center text-center py-4">
+            <div className="relative w-44 h-44 rounded-full flex items-center justify-center border-2 border-cyan-500/30 bg-cyan-950/20 shadow-2xl shadow-cyan-500/20">
+              <div className="absolute inset-2 rounded-full border border-dashed border-cyan-400/40 animate-spin" style={{ animationDuration: '30s' }}></div>
+              <div className="absolute inset-5 rounded-full border border-indigo-500/30"></div>
+              
+              <div className="z-10">
+                <p className="font-heading text-2xl font-black text-cyan-300">2,990</p>
+                <p className="text-[10px] font-mono text-cyan-400/80 uppercase font-bold tracking-wider">OPEN ISSUES</p>
+                <div className="h-0.5 w-8 bg-cyan-500/40 mx-auto my-1"></div>
+                <p className="font-heading text-lg font-bold text-white">200</p>
+                <p className="text-[9px] font-mono text-slate-400 uppercase">OPEN CASES</p>
+              </div>
+            </div>
+          </div>
+
+          {/* Right: Active Threat & Posture Cases */}
+          <div className="lg:col-span-4 space-y-3">
+            <div className="p-3.5 rounded-xl bg-slate-900/80 border border-rose-500/30">
+              <div className="flex items-center justify-between mb-1">
+                <span className="text-xs font-bold text-rose-400 flex items-center gap-1.5 font-mono">
+                  <AlertTriangle size={13} />
+                  ACTIVE THREAT CASES
+                </span>
+                <span className="cyber-badge badge-rose text-[9px]">120 TOTAL</span>
+              </div>
+              <div className="flex items-center justify-between text-[11px] font-mono text-slate-400 my-2">
+                <span>Created vs Resolved</span>
+                <span className="text-cyan-400">19 Actions Available</span>
+              </div>
+              <button
+                onClick={() => navigate('/incidents')}
+                className="w-full btn-cyber-dark text-[11px] justify-center py-1.5 hover:border-cyan-500/50"
+              >
+                <Zap size={13} className="text-cyan-400" />
+                <span>14 Automation Available</span>
+              </button>
+            </div>
+
+            <div className="p-3.5 rounded-xl bg-slate-900/80 border border-amber-500/30">
+              <div className="flex items-center justify-between mb-1">
+                <span className="text-xs font-bold text-amber-400 flex items-center gap-1.5 font-mono">
+                  <Shield size={13} />
+                  POSTURE CASES
+                </span>
+                <span className="cyber-badge badge-amber text-[9px]">80 ACTIVE</span>
+              </div>
+              <div className="flex items-center justify-between text-[11px] font-mono text-slate-400 my-2">
+                <span>CIS Policy Deviations</span>
+                <span className="text-emerald-400">29 Remediation Available</span>
+              </div>
+              <button
+                onClick={() => navigate('/remediation')}
+                className="w-full btn-cyber-dark text-[11px] justify-center py-1.5 hover:border-amber-500/50"
+              >
+                <Sliders size={13} className="text-amber-400" />
+                <span>27 Automation Ready</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Recent Operational Incidents Queue */}
+      <div className="cyber-card p-5 rounded-xl">
+        <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center gap-2.5">
+            <AlertTriangle size={18} className="text-amber-400" />
+            <h3 className="font-heading text-base font-bold text-white">Recent Operational Incidents</h3>
+            <span className="cyber-badge badge-slate">4 Active</span>
+          </div>
+          <button
+            onClick={() => navigate('/remediation')}
+            className="text-xs font-mono text-cyan-400 hover:text-cyan-300 flex items-center gap-1 transition-colors"
+          >
+            <span>Manage Playbooks</span>
+            <ArrowRight size={13} />
+          </button>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="cyber-table">
+            <thead>
+              <tr>
+                <th>Incident ID</th>
+                <th>Description / Title</th>
+                <th>Severity</th>
+                <th>Target Resource</th>
+                <th>Detected</th>
+                <th>Lifecycle</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td className="font-mono text-cyan-400 font-bold">INC-8041</td>
+                <td className="font-medium text-white">API health check failed (503 Service Unavailable)</td>
+                <td><span className="cyber-badge badge-rose">CRITICAL</span></td>
+                <td className="font-mono text-slate-400 text-xs">cloudshield-api:8080</td>
+                <td className="font-mono text-xs text-slate-500">12m ago</td>
+                <td><span className="cyber-badge badge-slate">In Progress</span></td>
+                <td>
+                  <button
+                    onClick={() => navigate('/incidents')}
+                    className="text-cyan-400 hover:text-cyan-300 text-xs font-mono font-semibold flex items-center gap-1"
+                  >
+                    Investigate <ArrowRight size={12} />
+                  </button>
+                </td>
+              </tr>
+              <tr>
+                <td className="font-mono text-cyan-400 font-bold">INC-7922</td>
+                <td className="font-medium text-white">CPU utilization sustained above configured threshold</td>
+                <td><span className="cyber-badge badge-amber">HIGH</span></td>
+                <td className="font-mono text-slate-400 text-xs">test-web-service</td>
+                <td className="font-mono text-xs text-slate-500">45m ago</td>
+                <td><span className="cyber-badge badge-rose">Open</span></td>
+                <td>
+                  <button
+                    onClick={() => navigate('/incidents')}
+                    className="text-cyan-400 hover:text-cyan-300 text-xs font-mono font-semibold flex items-center gap-1"
+                  >
+                    Investigate <ArrowRight size={12} />
+                  </button>
+                </td>
+              </tr>
+              <tr>
+                <td className="font-mono text-cyan-400 font-bold">INC-7890</td>
+                <td className="font-medium text-white">Public storage access permission drift detected</td>
+                <td><span className="cyber-badge badge-amber">MEDIUM</span></td>
+                <td className="font-mono text-slate-400 text-xs">test-storage-bucket</td>
+                <td className="font-mono text-xs text-slate-500">2h ago</td>
+                <td><span className="cyber-badge badge-slate">Acknowledged</span></td>
+                <td>
+                  <button
+                    onClick={() => navigate('/incidents')}
+                    className="text-cyan-400 hover:text-cyan-300 text-xs font-mono font-semibold flex items-center gap-1"
+                  >
+                    Investigate <ArrowRight size={12} />
+                  </button>
+                </td>
+              </tr>
+              <tr>
+                <td className="font-mono text-cyan-400 font-bold">INC-7811</td>
+                <td className="font-medium text-white">Application response latency elevated (p99 spike)</td>
+                <td><span className="cyber-badge badge-slate">MEDIUM</span></td>
+                <td className="font-mono text-slate-400 text-xs">cloudshield-frontend</td>
+                <td className="font-mono text-xs text-slate-500">5h ago</td>
+                <td><span className="cyber-badge badge-emerald">Resolved</span></td>
+                <td>
+                  <button
+                    onClick={() => navigate('/incidents')}
+                    className="text-cyan-400 hover:text-cyan-300 text-xs font-mono font-semibold flex items-center gap-1"
+                  >
+                    Investigate <ArrowRight size={12} />
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Bottom Row: Security Summary & Recent Activity Stream */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        {/* Security Summary */}
+        <div className="cyber-card p-5 rounded-xl flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2">
+                <Shield size={17} className="text-cyan-400" />
+                <h3 className="font-heading text-base font-bold text-white">Security Summary</h3>
+              </div>
+              <span className="cyber-badge badge-amber">CAUTION REQUIRED</span>
+            </div>
+            <p className="text-xs text-slate-400 mb-4">
+              Continuous compliance evaluation against CIS Benchmarks and local security ruleset.
+            </p>
+
+            <div className="grid grid-cols-3 gap-3 text-center my-3">
+              <div className="p-3 rounded-lg bg-rose-500/10 border border-rose-500/30">
+                <span className="text-[10px] font-mono text-rose-400 font-bold block uppercase">HIGH</span>
+                <span className="font-heading text-2xl font-bold text-rose-300">2</span>
+                <span className="text-[9px] text-slate-400 block mt-1">Requires Fix</span>
+              </div>
+              <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/30">
+                <span className="text-[10px] font-mono text-amber-400 font-bold block uppercase">MEDIUM</span>
+                <span className="font-heading text-2xl font-bold text-amber-300">3</span>
+                <span className="text-[9px] text-slate-400 block mt-1">Review Pending</span>
+              </div>
+              <div className="p-3 rounded-lg bg-cyan-500/10 border border-cyan-500/30">
+                <span className="text-[10px] font-mono text-cyan-400 font-bold block uppercase">LOW</span>
+                <span className="font-heading text-2xl font-bold text-cyan-300">2</span>
+                <span className="text-[9px] text-slate-400 block mt-1">Informational</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between pt-4 border-t border-slate-800/80 mt-4 text-xs font-mono">
+            <span className="text-slate-500">Last scan: Today at 10:15 AM</span>
+            <button
+              onClick={() => navigate('/security')}
+              className="text-cyan-400 hover:text-cyan-300 flex items-center gap-1 font-semibold"
+            >
+              <span>View Security Posture</span>
+              <ArrowRight size={13} />
+            </button>
+          </div>
+        </div>
+
+        {/* Recent Operational Activity Log Stream */}
+        <div className="cyber-card p-5 rounded-xl">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-2">
+              <Activity size={17} className="text-emerald-400" />
+              <h3 className="font-heading text-base font-bold text-white">Recent Operational Activity</h3>
+            </div>
+            <span className="text-[10px] font-mono text-slate-500">Real-time log stream</span>
+          </div>
+
+          <div className="space-y-3 text-xs font-mono">
+            <div className="flex items-start gap-3 p-2 rounded-lg bg-slate-900/50 border border-slate-800/60">
+              <span className="w-2 h-2 rounded-full bg-rose-400 mt-1.5 flex-shrink-0 animate-pulse"></span>
+              <div className="flex-1">
+                <p className="text-slate-200 font-medium">Incident <span className="text-cyan-400">INC-8041</span> created</p>
+                <p className="text-[10px] text-slate-500">Health probe failure detected on cloudshield-api endpoint</p>
+              </div>
+              <span className="text-[10px] text-slate-500">12m ago</span>
+            </div>
+
+            <div className="flex items-start gap-3 p-2 rounded-lg bg-slate-900/50 border border-slate-800/60">
+              <span className="w-2 h-2 rounded-full bg-purple-400 mt-1.5 flex-shrink-0"></span>
+              <div className="flex-1">
+                <p className="text-slate-200 font-medium">Security scan completed</p>
+                <p className="text-[10px] text-slate-500">7 findings flagged against CIS benchmark profiles</p>
+              </div>
+              <span className="text-[10px] text-slate-500">45m ago</span>
+            </div>
+
+            <div className="flex items-start gap-3 p-2 rounded-lg bg-slate-900/50 border border-slate-800/60">
+              <span className="w-2 h-2 rounded-full bg-cyan-400 mt-1.5 flex-shrink-0"></span>
+              <div className="flex-1">
+                <p className="text-slate-200 font-medium">Remediation <span className="text-cyan-400">REM-109</span> requested</p>
+                <p className="text-[10px] text-slate-500">Restart container cloudshield-api pending approval</p>
+              </div>
+              <span className="text-[10px] text-slate-500">1h ago</span>
+            </div>
+
+            <div className="flex items-start gap-3 p-2 rounded-lg bg-slate-900/50 border border-slate-800/60">
+              <span className="w-2 h-2 rounded-full bg-emerald-400 mt-1.5 flex-shrink-0"></span>
+              <div className="flex-1">
+                <p className="text-slate-200 font-medium">Remediation <span className="text-emerald-400">REM-108</span> approved</p>
+                <p className="text-[10px] text-slate-500">Signed off by Alex Rivera (Security Operations)</p>
+              </div>
+              <span className="text-[10px] text-slate-500">1h 15m ago</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 };
