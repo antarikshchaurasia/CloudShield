@@ -72,3 +72,33 @@ export const resourcesApi = {
     return res.data;
   },
 };
+
+export const findingsApi = {
+  list: async (status, severity) => {
+    const params = {};
+    if (status) params.status = status;
+    if (severity) params.severity = severity;
+    const res = await apiClient.get('/api/findings', { params });
+    return res.data;
+  },
+  scan: async (targetFile) => {
+    const res = await apiClient.post('/api/findings/scan', targetFile ? { target_file: targetFile } : {});
+    return res.data;
+  },
+  resetSample: async () => {
+    const res = await apiClient.post('/api/findings/reset-sample');
+    return res.data;
+  },
+  requestRemediation: async (findingId, actionType, notes) => {
+    const res = await apiClient.post(`/api/findings/${findingId}/remediation-requests`, {
+      action_type: actionType,
+      notes,
+    });
+    return res.data;
+  },
+};
+
+export const scannerApi = {
+  triggerScan: (targetFile) => findingsApi.scan(targetFile),
+  getFindings: (status, severity) => findingsApi.list(status, severity),
+};
