@@ -67,3 +67,34 @@ def simulate_workload_or_failure(
         "current_mode": payload.mode,
         "message": f"Simulation mode updated to {payload.mode}",
     }
+
+
+@router.post("/webhook")
+def receive_prometheus_webhook(payload: dict, db: Session = Depends(get_db)):
+    """Receives Prometheus Alertmanager webhook payloads and deduplicates firing alerts."""
+    alerts = payload.get("alerts", [])
+    test_res = db.query(Resource).filter(Resource.name == "test-app-service").first()
+    res_id = test_res.id if test_res else None
+
+    firing_processed = 0
+    for alert in alerts:
+        status_state = alert.get("status", "firing")
+        labels = alert.get("labels", {})
+        annotations = alert.get("annotations", {})
+        alert_name = labels.get("alertname", "UnknownAlert")
+        severity = labels.get("severity", "high")
+        recommended_action = labels.get("recommended_action", "RESTART_TEST_APP")
+
+        if status_state == "firing":
+            firing_processed += 1
+            _upsert_incident(
+                db=db,
+                fingerprint=f"{alert_name}:{res_id}",
+                resource_id=res_id,
+                title=f"Prometheus Alert: {alert_name}",
+                description=annotations.get("description", annotations.get("summary", "")),
+                severity=severity,
+                evidence=str(annotations),
+                recommended_action=recommended_action,
+            )
+    return {"status": "processed", "alerts_count": len(alerts), "firing_processed": firing_processed}
