@@ -97,9 +97,8 @@ def seed_database(db: Session):
 
 
 if __name__ == "__main__":
-    from backend.app.core.database import SessionLocal, init_db
+    from backend.app.core.database import init_db, managed_session
     init_db()
-    session = SessionLocal()
-    seed_database(session)
-    session.close()
+    with managed_session() as session:
+        seed_database(session)
     print("Database seeding completed successfully.")
