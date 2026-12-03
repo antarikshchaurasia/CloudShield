@@ -48,3 +48,47 @@ def get_finding(
     if not finding:
         raise HTTPException(status_code=404, detail="Security finding not found")
     return finding
+
+
+@router.post("", response_model=SecurityFindingResponse)
+def create_or_update_finding(
+    payload: SecurityFindingCreate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_admin),
+):
+    if payload.resource_id is not None:
+        res = db.query(Resource).filter(Resource.id == payload.resource_id).first()
+        if not res:
+            raise HTTPException(status_code=404, detail="Referenced resource not found")
+
+    existing = db.query(SecurityFinding).filter(
+        SecurityFinding.rule_id == payload.rule_id,
+        SecurityFinding.target_file == payload.target_file,
+    ).first()
+    now = datetime.now(timezone.utc)
+    if existing:
+        existing.evidence = payload.evidence
+        existing.recommendation = payload.recommendation
+        existing.severity = payload.severity
+        existing.status = "open"
+        existing.last_observed = now
+        db.commit()
+        db.refresh(existing)
+        return existing
+
+    finding = SecurityFinding(
+        rule_id=payload.rule_id,
+        rule_name=payload.rule_name,
+        severity=payload.severity,
+        resource_id=payload.resource_id,
+        target_file=payload.target_file,
+        evidence=payload.evidence,
+        recommendation=payload.recommendation,
+        status="open",
+        first_detected=now,
+        last_observed=now,
+    )
+    db.add(finding)
+    db.commit()
+    db.refresh(finding)
+    return finding
