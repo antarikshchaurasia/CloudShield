@@ -191,3 +191,20 @@ def test_webhook_ignores_non_firing_alerts(client, db_session):
     assert res.status_code == 200
     assert res.json()["firing_processed"] == 0
     assert db_session.query(Incident).count() == before
+
+
+def test_prometheus_and_alert_rules_yaml_valid():
+    prom_cfg = yaml.safe_load((REPO_ROOT / "monitoring" / "prometheus.yml").read_text(encoding="utf-8"))
+    assert prom_cfg["global"]["scrape_interval"] == "5s"
+    jobs = {j["job_name"] for j in prom_cfg["scrape_configs"]}
+    assert {"test-app", "cloudshield-backend"}.issubset(jobs)
+
+    rules_cfg = yaml.safe_load((REPO_ROOT / "monitoring" / "alert_rules.yml").read_text(encoding="utf-8"))
+    rule_names = {r["alert"] for r in rules_cfg["groups"][0]["rules"]}
+    assert rule_names == {
+        "ApplicationUnavailable",
+        "HighCPUUtilization",
+        "HighMemoryUtilization",
+        "HighErrorRate",
+        "HighRequestLatency",
+    }
