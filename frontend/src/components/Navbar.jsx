@@ -2,9 +2,9 @@ import React from 'react';
 import { useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
-import { Search, Bell, Shield, ChevronDown, CheckCircle2, Sun, Moon } from 'lucide-react';
+import { Search, Bell, Shield, ChevronDown, CheckCircle2, Sun, Moon, Menu, X } from 'lucide-react';
 
-export const Navbar = () => {
+export const Navbar = ({ mobileOpen = false, onToggleMobile }) => {
   const { user, logout } = useAuth();
   const { theme, toggleTheme, isDark } = useTheme();
   const location = useLocation();
@@ -41,8 +41,18 @@ export const Navbar = () => {
       }}
       className="flex items-center justify-between px-6"
     >
-      {/* Breadcrumb Navigation */}
+      {/* Breadcrumb & Mobile Menu Toggle */}
       <div className="flex items-center gap-2 text-xs font-mono text-slate-400">
+        {onToggleMobile && (
+          <button
+            type="button"
+            onClick={onToggleMobile}
+            className="lg:hidden p-1.5 rounded-lg border border-slate-700 text-slate-300 hover:text-white mr-1"
+            aria-label="Toggle navigation menu"
+          >
+            {mobileOpen ? <X size={16} /> : <Menu size={16} />}
+          </button>
+        )}
         <span className="text-slate-500 hover:text-slate-300 cursor-pointer">Console</span>
         <span className="text-slate-600">/</span>
         <span className="text-slate-400 hover:text-slate-200 cursor-pointer">CloudShield Node-01</span>
