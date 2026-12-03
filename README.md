@@ -78,16 +78,10 @@ All backend & database code lives under `backend/` and `alembic.ini` (see [`docs
 
 All frontend code lives under `frontend/`:
 
-| Library | Purpose |
-|---------|---------|
-| React 18 | Component framework |
-| Vite 5 | Build tool & dev server |
-| React Router 6 | Client-side routing |
-| Tailwind CSS 3 | Utility-first styling |
-| Axios | HTTP client with JWT interceptors |
-| Lucide React | Icon set |
-
----
+- **Stack:** React 18, Vite 5, React Router 6, Tailwind CSS 3, Recharts 2, Axios, Lucide React.
+- **Weeks 1–2:** Responsive shell (`Navbar`, `Sidebar`), `AuthContext` JWT interceptor, 1-click demo login, and base KPI dashboard.
+- **Week 3:** `IncidentsPage` triage workspace, `SecurityFindingsPage` & `SecurityPosturePage` Recharts views, `RemediationPage` 5-stage approval workflow + `DiffViewerModal`, `MonitoringPage`, `ResourcesPage`, and `AuditLogsPage`.
+- **Week 4:** `ThemeContext` dark/light mode persistence, mobile drawer navigation, CSS animations (`fadeIn`/`slideUp`), `ToastNotification` viewport, `ErrorBoundary`, `ReportsPage`, and `SettingsPage` threshold sliders.
 
 ## Getting Started
 
