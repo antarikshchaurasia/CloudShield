@@ -125,3 +125,30 @@ def acknowledge_incident(
         details=payload.notes or "Acknowledged by operator",
     )
     return incident
+
+
+@router.post("/{incident_id}/resolve", response_model=IncidentResponse)
+def resolve_incident(
+    incident_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_admin),
+):
+    incident = db.query(Incident).filter(Incident.id == incident_id).first()
+    if not incident:
+        raise HTTPException(status_code=404, detail="Incident not found")
+
+    incident.status = "resolved"
+    incident.resolved_at = datetime.now(timezone.utc)
+    db.commit()
+    db.refresh(incident)
+
+    log_audit(
+        db,
+        actor_id=current_user.id,
+        actor_email=current_user.email,
+        action="INCIDENT_RESOLVED",
+        target=f"Incident #{incident.id}: {incident.title}",
+        result="success",
+        details="Marked resolved by admin",
+    )
+    return incident
