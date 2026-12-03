@@ -36,3 +36,15 @@ def list_incidents(
     if resource_id is not None:
         query = query.filter(Incident.resource_id == resource_id)
     return query.order_by(Incident.created_at.desc(), Incident.id.desc()).offset(skip).limit(limit).all()
+
+
+@router.get("/{incident_id}", response_model=IncidentResponse)
+def get_incident(
+    incident_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    incident = db.query(Incident).filter(Incident.id == incident_id).first()
+    if not incident:
+        raise HTTPException(status_code=404, detail="Incident not found")
+    return incident
