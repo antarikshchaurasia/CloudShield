@@ -22,3 +22,14 @@ groups:
         annotations:
           summary: "Sustained high CPU usage detected"
           description: "CPU usage exceeds 80% threshold (measured value > 80%)."
+
+      - alert: HighMemoryUtilization
+        expr: app_memory_usage_percent > 85
+        for: 10s
+        labels:
+          severity: high
+          resource: test-app-service
+          recommended_action: RESTART_TEST_APP
+        annotations:
+          summary: "Sustained high memory usage detected"
+          description: "Memory usage exceeds 85% threshold."
