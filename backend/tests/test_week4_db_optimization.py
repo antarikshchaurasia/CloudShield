@@ -63,3 +63,22 @@ def test_resource_deletion_cascades_metrics_and_incidents(client, admin_headers,
     del_res = client.delete(f"/api/resources/{rid}", headers=admin_headers)
     assert del_res.status_code == 200
     assert db_session.query(Metric).filter(Metric.resource_id == rid).count() == 0
+
+
+def test_group_by_posture_aggregation_queries(db_session):
+    db_session.add_all([
+        Incident(fingerprint="Agg1", resource_id=1, title="A1", severity="critical", status="open"),
+        Incident(fingerprint="Agg2", resource_id=1, title="A2", severity="high", status="open"),
+        SecurityFinding(
+            rule_id="SEC-002", rule_name="Weak creds", severity="critical",
+            resource_id=2, target_file="app.yaml", evidence="admin", recommendation="hash", status="open"
+        ),
+    ])
+    db_session.commit()
+
+    summary = get_database_posture_summary(db_session)
+    assert summary["total_resources"] >= 2
+    assert summary["open_incidents"] >= 2
+    assert summary["active_findings"] >= 1
+    assert summary["incident_severity_counts"]["critical"] >= 1
+    assert summary["finding_severity_counts"]["critical"] >= 1
