@@ -109,3 +109,13 @@ def get_metrics():
         LATENCY_GAUGE.set(round(random.uniform(25.0, 55.0), 1))
 
     return Response(content=generate_latest(), media_type=CONTENT_TYPE_LATEST)
+
+
+@app.get("/simulate/status")
+def simulate_status():
+    return {
+        "status": "success",
+        "current_mode": current_mode,
+        "is_healthy": current_mode != "unhealthy",
+        "failure_start_time": failure_start_time,
+    }
