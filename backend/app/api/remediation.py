@@ -35,3 +35,43 @@ def get_remediation_job(
     if not job:
         raise HTTPException(status_code=404, detail="Remediation job not found")
     return job
+
+
+@router.post("/{job_id}/approve", response_model=RemediationJobResponse)
+def approve_job(
+    job_id: int,
+    payload: RemediationApproval,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_admin),
+):
+    """Admin-only state transition to approve or reject a queued remediation job."""
+    job = db.query(RemediationJob).filter(RemediationJob.id == job_id).first()
+    if not job:
+        raise HTTPException(status_code=404, detail="Remediation job not found")
+    if job.status != "pending":
+        raise HTTPException(status_code=400, detail=f"Job cannot be approved in current status: {job.status}")
+
+    job.approved_by = current_user.id
+    if payload.approved:
+        job.status = "approved"
+        action_name = "REMEDIATION_APPROVED"
+        res_label = "success"
+    else:
+        job.status = "failed"
+        job.error_details = f"Rejected by admin: {payload.comment or 'No comment'}"
+        action_name = "REMEDIATION_REJECTED"
+        res_label = "rejected"
+
+    db.commit()
+    db.refresh(job)
+
+    log_audit(
+        db,
+        actor_id=current_user.id,
+        actor_email=current_user.email,
+        action=action_name,
+        target=job.target_resource,
+        result=res_label,
+        details=f"Job #{job.id}. Comment: {payload.comment or 'None'}",
+    )
+    return job
