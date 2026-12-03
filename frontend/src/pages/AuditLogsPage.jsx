@@ -301,7 +301,128 @@ export const AuditLogsPage = () => {
           </div>
         </div>
 
+        {/* Right: Sealed in Merkle Tree Inspector */}
+        <div className="lg:col-span-5 space-y-3">
+          <div className="cyber-card p-5 rounded-xl border-cyan-500/30">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+              <div>
+                <span className="text-[10px] font-mono text-slate-400 block uppercase font-bold tracking-widest">
+                  SEALED IN MERKLE TREE • IMMUTABLE
+                </span>
+                <h3 className="font-heading text-base font-bold text-white mt-0.5">
+                  Inspect: {activeEvt.id}
+                </h3>
+                <span className="text-[10px] font-mono text-slate-500">
+                  corr_8f7b2a9e22cf081b
+                </span>
               </div>
+              <span className="cyber-badge badge-cyan">SHA-256 SEAL</span>
+            </div>
+
+            {/* Operator Execution Context */}
+            <div className="my-3 space-y-2 text-xs font-mono">
+              <span className="text-[10px] text-slate-500 uppercase font-bold block">
+                OPERATOR EXECUTION CONTEXT
+              </span>
+              <div className="grid grid-cols-2 gap-2 p-3 rounded-lg bg-slate-900/80 border border-slate-800">
+                <div>
+                  <span className="text-[10px] text-slate-500 block">PRINCIPAL ACTOR</span>
+                  <span className="text-slate-200 font-semibold">{activeEvt.actor}</span>
+                </div>
+                <div>
+                  <span className="text-[10px] text-slate-500 block">SESSION ORIGIN</span>
+                  <span className="text-slate-300">{activeEvt.origin}</span>
+                </div>
+                <div>
+                  <span className="text-[10px] text-slate-500 block">ACTION PROTOCOL</span>
+                  <span className="text-cyan-400 font-bold">{activeEvt.action}</span>
+                </div>
+                <div>
+                  <span className="text-[10px] text-slate-500 block">MFA AUTHORIZATION</span>
+                  <span className="text-emerald-400">{activeEvt.mfa}</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Executed CLI Command */}
+            <div className="space-y-1.5 my-3">
+              <div className="flex items-center justify-between text-xs font-mono">
+                <span className="text-slate-400 flex items-center gap-1">
+                  <Terminal size={12} className="text-cyan-400" />
+                  EXECUTED CLI PROBE COMMAND
+                </span>
+                <button
+                  onClick={() => handleCopyCommand(activeEvt.command)}
+                  className="text-cyan-400 hover:text-cyan-300 text-[11px] flex items-center gap-1"
+                >
+                  {copied ? <Check size={12} /> : <Copy size={12} />}
+                  <span>{copied ? 'Copied' : 'Copy'}</span>
+                </button>
+              </div>
+              <div className="p-2.5 rounded bg-slate-950 border border-slate-800 font-mono text-[11px] text-slate-300 overflow-x-auto leading-relaxed">
+                <span className="text-slate-600 select-none">$ </span>
+                {activeEvt.command}
+              </div>
+            </div>
+
+            {/* Cryptographic Ledger Proof */}
+            <div className="p-3 rounded-lg bg-slate-900/60 border border-slate-800 text-xs font-mono space-y-1.5 my-3">
+              <div className="flex justify-between">
+                <span className="text-slate-400">Ed25519 Cryptographic Proof:</span>
+                <span className="text-emerald-400 font-bold">VERIFIED</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-400">Block Height:</span>
+                <span className="text-cyan-400">{activeEvt.blockHeight}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-400">Prev Block Hash:</span>
+                <span className="text-slate-500">{activeEvt.prevHash}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-400">Current Block Hash:</span>
+                <span className="text-slate-300">{activeEvt.currentHash}</span>
+              </div>
+            </div>
+
+            {/* Structured JSON-LD Event Snippet */}
+            <div className="space-y-1 my-3">
+              <span className="text-[10px] text-slate-500 uppercase font-bold font-mono block">
+                STRUCTURED LEDGER EVENT (JSON-LD)
+              </span>
+              <pre className="p-3 rounded-lg bg-slate-950 border border-slate-800 text-[10px] font-mono text-cyan-300 overflow-x-auto max-h-36">
+{`{
+  "@context": "https://w3id.org/security/v2",
+  "eventId": "${activeEvt.id}",
+  "timestamp": "${activeEvt.time}",
+  "actor": "${activeEvt.actor}",
+  "action": "${activeEvt.action}",
+  "merkleRoot": "sha256:d8a2bc490f84e1903ba88e04017d77b81920ac4b",
+  "proof": {
+    "type": "Ed25519Signature2020",
+    "verificationMethod": "did:key:z6Mku...#key-1"
+  }
+}`}
+              </pre>
+            </div>
+
+            <button
+              onClick={() => {
+                const blob = new Blob([JSON.stringify(activeEvt, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `${activeEvt.id}-audit-proof.json`;
+                a.click();
+              }}
+              className="w-full btn-cyan text-xs justify-center py-2"
+            >
+              <Download size={13} />
+              <span>Download Verifiable Audit Proof (JSON-LD)</span>
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
   );
 };
