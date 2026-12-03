@@ -123,3 +123,29 @@ export const incidentsApi = {
     return res.data;
   },
 };
+
+export const remediationApi = {
+  list: async (status) => {
+    const params = status ? { status } : {};
+    const res = await apiClient.get('/api/remediation', { params });
+    return res.data;
+  },
+  approve: async (jobId, approved = true, comment = '') => {
+    const res = await apiClient.post(`/api/remediation/${jobId}/approve`, { approved, comment });
+    return res.data;
+  },
+  execute: async (jobId) => {
+    const res = await apiClient.post(`/api/remediation/${jobId}/execute`);
+    return res.data;
+  },
+};
+
+export const auditApi = {
+  list: async (action, result) => {
+    const params = {};
+    if (action) params.action = action;
+    if (result) params.result = result;
+    const res = await apiClient.get('/api/audit-logs', { params });
+    return res.data;
+  },
+};
