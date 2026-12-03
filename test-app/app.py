@@ -76,8 +76,20 @@ def health_check(response: Response):
 
 @app.get("/metrics")
 def get_metrics():
-    HEALTH_GAUGE.set(1)
-    CPU_GAUGE.set(round(random.uniform(18.0, 32.0), 1))
-    MEM_GAUGE.set(round(random.uniform(42.0, 48.0), 1))
-    LATENCY_GAUGE.set(round(random.uniform(25.0, 55.0), 1))
+    if current_mode == "unhealthy":
+        HEALTH_GAUGE.set(0)
+        CPU_GAUGE.set(round(random.uniform(15.0, 30.0), 1))
+        MEM_GAUGE.set(round(random.uniform(40.0, 50.0), 1))
+        LATENCY_GAUGE.set(round(random.uniform(500.0, 1200.0), 1))
+    elif current_mode == "high_cpu":
+        HEALTH_GAUGE.set(1)
+        CPU_GAUGE.set(round(random.uniform(88.0, 96.5), 1))
+        MEM_GAUGE.set(round(random.uniform(45.0, 55.0), 1))
+        LATENCY_GAUGE.set(round(random.uniform(80.0, 150.0), 1))
+    else:
+        HEALTH_GAUGE.set(1)
+        CPU_GAUGE.set(round(random.uniform(18.0, 32.0), 1))
+        MEM_GAUGE.set(round(random.uniform(42.0, 48.0), 1))
+        LATENCY_GAUGE.set(round(random.uniform(25.0, 55.0), 1))
+
     return Response(content=generate_latest(), media_type=CONTENT_TYPE_LATEST)
