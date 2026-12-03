@@ -53,3 +53,26 @@ def action_restart_test_app(test_app_url: str = "http://localhost:8001") -> Dict
         "after_evidence": after_evidence,
         "error": None if verified else "Health check failed post-recovery",
     }
+
+
+def _patch_yaml_config(patch_fn, target_path: str = DEFAULT_TARGET_CONFIG) -> Tuple[bool, str, str, str]:
+    """Safely read, mutate, and write YAML config while preserving before/after evidence."""
+    if not os.path.exists(target_path):
+        return False, "", "", f"Target config file not found: {target_path}"
+
+    try:
+        with open(target_path, "r", encoding="utf-8") as f:
+            before_raw = f.read()
+            data = yaml.safe_load(before_raw) or {}
+
+        patched_data, diff_summary = patch_fn(data)
+
+        with open(target_path, "w", encoding="utf-8") as f:
+            yaml.dump(patched_data, f, default_flow_style=False, sort_keys=False)
+
+        with open(target_path, "r", encoding="utf-8") as f:
+            after_raw = f.read()
+
+        return True, before_raw, after_raw, diff_summary
+    except Exception as exc:
+        return False, "", "", f"YAML patch failed: {str(exc)}"
