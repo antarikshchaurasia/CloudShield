@@ -110,3 +110,48 @@ def test_fingerprint_deduplication_prevents_alert_fatigue(db_session):
     ).all()
     assert len(matches) == 1
     assert "92.5%" in matches[0].evidence
+
+
+def test_monitoring_api_endpoints_and_webhook_dedup(client, operator_headers, db_session):
+    from unittest.mock import patch
+    from backend.app.models.models import Incident
+
+    with patch("backend.app.api.monitoring.collect_telemetry_snapshot") as mock_collect:
+        mock_collect.return_value = {
+            "timestamp": "2026-12-03T07:00:00Z",
+            "cpu_usage": 26.0,
+            "memory_usage": 44.0,
+            "latency_ms": 35.0,
+            "error_rate": 0.0,
+            "app_health": 1.0,
+        }
+        r_col = client.post("/api/monitoring/collect", headers=operator_headers)
+        assert r_col.status_code == 200
+        assert r_col.json()["cpu_usage"] == 26.0
+
+        r_sum = client.get("/api/monitoring/summary", headers=operator_headers)
+        assert r_sum.status_code == 200
+        assert "total_resources" in r_sum.json()
+
+        r_sim = client.post("/api/monitoring/simulate", json={"mode": "high_cpu"}, headers=operator_headers)
+        assert r_sim.status_code == 200
+        assert r_sim.json()["current_mode"] == "high_cpu"
+
+    webhook_payload = {
+        "alerts": [
+            {
+                "status": "firing",
+                "labels": {"alertname": "ApplicationUnavailable", "severity": "critical"},
+                "annotations": {"summary": "Probe 500"},
+            },
+            {
+                "status": "firing",
+                "labels": {"alertname": "ApplicationUnavailable", "severity": "critical"},
+                "annotations": {"summary": "Probe 500 repeated"},
+            },
+        ]
+    }
+    r_hook = client.post("/api/monitoring/webhook", json=webhook_payload)
+    assert r_hook.status_code == 200
+    assert r_hook.json()["firing_processed"] == 2
+    assert db_session.query(Incident).filter(Incident.title == "Prometheus Alert: ApplicationUnavailable").count() == 1
