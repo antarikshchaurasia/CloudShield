@@ -3,6 +3,12 @@ import random
 import time
 from fastapi import FastAPI, Response, status
 from fastapi.middleware.cors import CORSMiddleware
+from prometheus_client import (
+    Counter,
+    Gauge,
+    generate_latest,
+    CONTENT_TYPE_LATEST,
+)
 
 app = FastAPI(
     title="CloudShield Monitored Test Application",
@@ -17,6 +23,14 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# Prometheus Metrics
+HEALTH_GAUGE = Gauge("app_health_status", "Health status of test application (1 = healthy, 0 = unhealthy)")
+CPU_GAUGE = Gauge("app_cpu_usage_percent", "Simulated CPU utilization percentage")
+MEM_GAUGE = Gauge("app_memory_usage_percent", "Simulated Memory utilization percentage")
+REQUESTS_COUNTER = Counter("http_requests_total", "Total HTTP requests served", ["endpoint", "status"])
+ERRORS_COUNTER = Counter("http_errors_total", "Total simulated HTTP error responses")
+LATENCY_GAUGE = Gauge("app_request_latency_ms", "Observed request latency in milliseconds")
 
 
 @app.get("/")
