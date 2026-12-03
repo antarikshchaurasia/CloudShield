@@ -57,3 +57,13 @@ jobs:
 
       - name: Build frontend production bundle
         run: npm run build
+
+  compose-validation:
+    name: Docker Compose Config Validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Validate Docker Compose specification
+        run: docker compose config
