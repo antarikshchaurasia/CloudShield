@@ -27,3 +27,12 @@ Supported modes via `POST /simulate/failure` (plus shortcuts `/fail/cpu` & `/fai
 
 ## 3. Fingerprint-Based Incident Deduplication (Week 3)
 `backend/app/services/monitoring_service.py` computes deterministic fingerprints (`<AlertName>:<resource_id>`) inside `_upsert_incident()`. Sustained scrapes or duplicate Alertmanager webhook deliveries update evidence on the active open/acknowledged incident rather than spawning duplicate alerts.
+
+
+## 4. Empirical Evaluation & Benchmarks (Week 4)
+Run Member 4's reproducible telemetry and deduplication evaluation suite:
+```bash
+python scripts/run_evaluation.py
+pytest backend/tests/test_monitoring_dedup.py -v
+```
+Outputs are written directly to `docs/evaluation-results.md` covering MTTD, 25-burst Deduplication Ratio (96.0% alert suppression), Prometheus exposition parsing, and webhook processing.
