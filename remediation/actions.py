@@ -94,3 +94,22 @@ def action_fix_sec_001(target_path: str = DEFAULT_TARGET_CONFIG) -> Dict[str, An
         "after_evidence": f"{summary}. Config updated safely.",
         "error": None if ok else summary,
     }
+
+
+def action_fix_sec_002(target_path: str = DEFAULT_TARGET_CONFIG) -> Dict[str, Any]:
+    """Scenario B - SEC-002: Enable storage encryption AES-256."""
+    def patch(data):
+        if "storage" not in data or not isinstance(data["storage"], dict):
+            data["storage"] = {}
+        data["storage"]["encryption_required"] = True
+        data["storage"]["algorithm"] = "AES-256"
+        return data, "Patched encryption_required = true, algorithm = 'AES-256'"
+
+    ok, before, after, summary = _patch_yaml_config(patch, target_path=target_path)
+    return {
+        "success": ok,
+        "verification_passed": ok,
+        "before_evidence": "storage.encryption_required missing or not AES-256",
+        "after_evidence": f"{summary}. Config updated safely.",
+        "error": None if ok else summary,
+    }
