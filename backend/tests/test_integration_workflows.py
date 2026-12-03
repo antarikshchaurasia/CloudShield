@@ -120,3 +120,25 @@ def test_failure_retention_when_action_fails(client, admin_headers, operator_hea
 
     db_session.refresh(incident)
     assert incident.status == "open"
+
+
+def test_operator_cannot_execute_remediation_job(client, operator_headers, db_session):
+    incident = Incident(
+        fingerprint="RbacExecGuard:1",
+        resource_id=1,
+        title="RBAC execution boundary check",
+        severity="high",
+        status="open",
+    )
+    db_session.add(incident)
+    db_session.commit()
+    db_session.refresh(incident)
+
+    job_id = client.post(
+        f"/api/incidents/{incident.id}/remediation-requests",
+        json={"action_type": "RESTART_TEST_APP"},
+        headers=operator_headers,
+    ).json()["id"]
+
+    res = client.post(f"/api/remediation/{job_id}/execute", headers=operator_headers)
+    assert res.status_code == 403
