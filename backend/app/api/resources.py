@@ -100,3 +100,16 @@ def ingest_resource_metrics(
         if not exists:
             raise HTTPException(status_code=404, detail=f"Resource {item.resource_id} not found")
     return record_metrics_batch(db, entries)
+
+
+@router.get("/{resource_id}/metrics", response_model=List[MetricResponse])
+def list_resource_metrics(
+    resource_id: int,
+    limit: int = Query(100, ge=1, le=500),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    resource = db.query(Resource.id).filter(Resource.id == resource_id).first()
+    if not resource:
+        raise HTTPException(status_code=404, detail="Resource not found")
+    return get_resource_metrics(db, resource_id=resource_id, limit=limit)
