@@ -34,16 +34,22 @@ def build_engine(target_url: str) -> Engine:
     )
 
 
-database_url = settings.DATABASE_URL
-try:
-    engine = build_engine(database_url)
-    with engine.connect() as conn:
-        pass
-except Exception as e:
-    logger.warning(f"Could not connect to configured DATABASE_URL ({database_url}): {e}. Falling back to SQLite.")
-    database_url = settings.DB_SQLITE_FALLBACK_URL
-    engine = build_engine(database_url)
+def initialize_engine_with_fallback(primary_url: str, fallback_url: str = settings.DB_SQLITE_FALLBACK_URL) -> tuple[Engine, str, bool]:
+    """Attempt connection to primary_url (e.g. PostgreSQL) and fall back to SQLite seamlessly."""
+    try:
+        candidate = build_engine(primary_url)
+        with candidate.connect() as conn:
+            conn.execute(text("SELECT 1"))
+        return candidate, primary_url, False
+    except Exception as exc:
+        logger.warning(f"Primary DB unavailable ({primary_url}): {exc}. Using SQLite fallback ({fallback_url}).")
+        fb_engine = build_engine(fallback_url)
+        return fb_engine, fallback_url, True
 
+
+engine, database_url, FALLBACK_ACTIVE = initialize_engine_with_fallback(
+    settings.DATABASE_URL, settings.DB_SQLITE_FALLBACK_URL
+)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
 
@@ -81,7 +87,7 @@ def check_database_health() -> dict:
         return {
             "connected": True,
             "dialect": engine.dialect.name,
-            "fallback_active": engine.dialect.name == "sqlite" and not settings.DATABASE_URL.startswith("sqlite"),
+            "fallback_active": FALLBACK_ACTIVE,
         }
     except Exception as exc:
         return {
