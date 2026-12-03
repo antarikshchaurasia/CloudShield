@@ -51,3 +51,14 @@ def get_db():
 def init_db():
     from backend.app.models import models  # noqa: F401
     Base.metadata.create_all(bind=engine)
+
+
+@contextmanager
+def transactional(db):
+    """Execute a unit of DB work atomically with automatic rollback on failure."""
+    try:
+        yield db
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
