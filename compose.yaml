@@ -32,6 +32,25 @@ services:
       - '--storage.tsdb.path=/prometheus'
       - '--web.console.libraries=/usr/share/prometheus/console_libraries'
       - '--web.console.templates=/usr/share/prometheus/consoles'
+    depends_on:
+      - test-app
+
+  test-app:
+    build:
+      context: ./test-app
+      dockerfile: Dockerfile
+    container_name: cloudshield-test-app
+    restart: unless-stopped
+    ports:
+      - "8001:8001"
+    environment:
+      - PORT=8001
+      - APP_NAME=CloudShield-Monitored-Test-App
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 3
 
 volumes:
   pgdata:
