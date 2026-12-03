@@ -8,7 +8,6 @@ from backend.app.models.models import Incident, RemediationJob, SecurityFinding,
 from backend.app.services.audit_service import log_audit
 from remediation.actions import ACTION_REGISTRY
 
-# Optional scanner hook (provided when Member 3 policy module is present)
 try:
     from backend.app.services.scanner_service import run_security_scan
 except ImportError:
@@ -24,6 +23,7 @@ def create_remediation_request(
     finding_id: Optional[int] = None,
     notes: Optional[str] = None,
 ) -> RemediationJob:
+    # 1. Validate action is strictly in allowlist
     if action_type not in ACTION_REGISTRY:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -31,17 +31,31 @@ def create_remediation_request(
         )
 
     target_name = "System"
+
+    # 2. Prevent duplicate pending requests
     if incident_id:
         incident = db.query(Incident).filter(Incident.id == incident_id).first()
         if not incident:
             raise HTTPException(status_code=404, detail="Incident not found")
         target_name = f"Incident #{incident.id}: {incident.title}"
+        existing = db.query(RemediationJob).filter(
+            RemediationJob.incident_id == incident_id,
+            RemediationJob.status.in_(["pending", "approved", "executing"]),
+        ).first()
+        if existing:
+            raise HTTPException(status_code=400, detail="A remediation job is already pending for this incident.")
 
     if finding_id:
         finding = db.query(SecurityFinding).filter(SecurityFinding.id == finding_id).first()
         if not finding:
             raise HTTPException(status_code=404, detail="Security finding not found")
         target_name = f"Finding #{finding.id}: {finding.rule_id} ({finding.rule_name})"
+        existing = db.query(RemediationJob).filter(
+            RemediationJob.finding_id == finding_id,
+            RemediationJob.status.in_(["pending", "approved", "executing"]),
+        ).first()
+        if existing:
+            raise HTTPException(status_code=400, detail="A remediation job is already pending for this finding.")
 
     job = RemediationJob(
         incident_id=incident_id,
@@ -56,4 +70,14 @@ def create_remediation_request(
     db.add(job)
     db.commit()
     db.refresh(job)
+
+    log_audit(
+        db,
+        actor_id=user.id,
+        actor_email=user.email,
+        action="REMEDIATION_REQUESTED",
+        target=target_name,
+        result="success",
+        details=f"Action: {action_type}. Job ID: {job.id}",
+    )
     return job
