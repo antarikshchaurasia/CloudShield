@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { findingsApi } from '../services/api';
 import { StatusBadge } from '../components/StatusBadge';
 import { useAuth } from '../context/AuthContext';
+import { useToast } from '../components/ToastNotification';
 import {
   ShieldAlert,
   Play,
@@ -19,6 +20,7 @@ export const SecurityFindingsPage = () => {
   const [statusFilter, setStatusFilter] = useState('');
   const [feedback, setFeedback] = useState(null);
   const { user } = useAuth();
+  const { showToast } = useToast();
 
   const fetchFindings = async () => {
     setLoading(true);
@@ -83,10 +85,9 @@ export const SecurityFindingsPage = () => {
 
     try {
       await findingsApi.requestRemediation(finding.id, action, `Requested automated key patch for ${finding.rule_id}`);
-      setFeedback({
-        type: 'success',
-        message: `Remediation request submitted for ${finding.rule_id}. Admin approval required in Remediation tab.`
-      });
+      const msg = `Remediation request submitted for ${finding.rule_id}. Admin approval required in Remediation tab.`;
+      setFeedback({ type: 'success', message: msg });
+      showToast(msg, 'success');
       fetchFindings();
     } catch (err) {
       setFeedback({
