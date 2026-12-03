@@ -85,7 +85,7 @@ class Incident(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     fingerprint = Column(String(255), index=True, nullable=False)
-    resource_id = Column(Integer, ForeignKey("resources.id"), nullable=True, index=True)
+    resource_id = Column(Integer, ForeignKey("resources.id", ondelete="CASCADE"), nullable=True, index=True)
     title = Column(String(255), nullable=False)
     description = Column(Text, nullable=True)
     severity = Column(String(50), default="high", index=True, nullable=False)
@@ -96,7 +96,11 @@ class Incident(Base):
     resolved_at = Column(DateTime, nullable=True)
 
     resource = relationship("Resource", back_populates="incidents")
-    remediations = relationship("RemediationJob", back_populates="incident")
+    remediations = relationship("RemediationJob", back_populates="incident", cascade="all, delete-orphan", passive_deletes=True)
+
+    __table_args__ = (
+        Index("idx_incident_fingerprint_status", "fingerprint", "status"),
+    )
 
 
 class RemediationJob(Base):
