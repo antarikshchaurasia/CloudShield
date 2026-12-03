@@ -134,3 +134,66 @@ def evaluate_threshold_rules(
         )
 
     return triggered
+
+
+def collect_telemetry_snapshot(db: Session) -> Dict[str, Any]:
+    """Scrape live telemetry from test-app /metrics and /health, store Metrics, and trigger alerts."""
+    resource = db.query(Resource).filter(Resource.name == "test-app-service").first()
+    if not resource:
+        resource = Resource(
+            name="test-app-service",
+            resource_type="application",
+            endpoint_or_path=settings.TEST_APP_URL,
+            status="healthy",
+        )
+        db.add(resource)
+        db.commit()
+        db.refresh(resource)
+
+    cpu_val = 24.5
+    mem_val = 45.2
+    health_val = 1.0
+    latency_val = 42.0
+    error_rate = 0.0
+
+    try:
+        with httpx.Client(timeout=0.3) as client:
+            resp = client.get(f"{settings.TEST_APP_URL}/metrics")
+            if resp.status_code == 200:
+                parsed = parse_prometheus_metrics(resp.text)
+                cpu_val = parsed.get("app_cpu_usage_percent", cpu_val)
+                mem_val = parsed.get("app_memory_usage_percent", mem_val)
+                health_val = parsed.get("app_health_status", health_val)
+                latency_val = parsed.get("app_request_latency_ms", latency_val)
+            h_resp = client.get(f"{settings.TEST_APP_URL}/health")
+            if h_resp.status_code != 200:
+                health_val = 0.0
+    except Exception:
+        health_val = 0.0
+
+    now = datetime.now(timezone.utc)
+    if health_val == 0.0:
+        resource.status = "unhealthy"
+    elif cpu_val > 80.0 or mem_val > 85.0 or latency_val > 1000.0:
+        resource.status = "degraded"
+    else:
+        resource.status = "healthy"
+    resource.last_seen = now
+
+    m_cpu = Metric(resource_id=resource.id, metric_name="cpu_usage", value=cpu_val, timestamp=now)
+    m_mem = Metric(resource_id=resource.id, metric_name="memory_usage", value=mem_val, timestamp=now)
+    m_health = Metric(resource_id=resource.id, metric_name="app_health", value=health_val, timestamp=now)
+    m_lat = Metric(resource_id=resource.id, metric_name="latency_ms", value=latency_val, timestamp=now)
+    db.add_all([m_cpu, m_mem, m_health, m_lat])
+    db.commit()
+
+    evaluate_threshold_rules(db, resource, cpu_val, mem_val, health_val, latency_val)
+
+    return {
+        "timestamp": now,
+        "cpu_usage": cpu_val,
+        "memory_usage": mem_val,
+        "app_health": health_val,
+        "latency_ms": latency_val,
+        "error_rate": error_rate,
+    }
