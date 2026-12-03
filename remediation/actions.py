@@ -170,3 +170,26 @@ def action_fix_sec_005(target_path: str = DEFAULT_TARGET_CONFIG) -> Dict[str, An
         "after_evidence": f"{summary}. Config updated safely.",
         "error": None if ok else summary,
     }
+
+
+def action_simulate_failed_action() -> Dict[str, Any]:
+    """Simulated failure action verifying open-incident retention when checks fail."""
+    return {
+        "success": False,
+        "verification_passed": False,
+        "before_evidence": "Target in degraded state",
+        "after_evidence": "Remediation failed verification: Target still unresponsive",
+        "error": "Simulated remediation failure for academic verification test",
+    }
+
+
+# Hardcoded Allowlist Registry preventing arbitrary action/command execution
+ACTION_REGISTRY = {
+    "RESTART_TEST_APP": action_restart_test_app,
+    "FIX_SEC_001": action_fix_sec_001,
+    "FIX_SEC_002": action_fix_sec_002,
+    "FIX_SEC_003": action_fix_sec_003,
+    "FIX_SEC_004": action_fix_sec_004,
+    "FIX_SEC_005": action_fix_sec_005,
+    "SIMULATE_FAILED_ACTION": action_simulate_failed_action,
+}
