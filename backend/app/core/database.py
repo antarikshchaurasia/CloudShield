@@ -62,3 +62,21 @@ def transactional(db):
     except Exception:
         db.rollback()
         raise
+
+
+def check_database_health() -> dict:
+    """Verify active database connectivity and report dialect information."""
+    try:
+        with engine.connect() as conn:
+            conn.execute(text("SELECT 1"))
+        return {
+            "connected": True,
+            "dialect": engine.dialect.name,
+            "fallback_active": engine.dialect.name == "sqlite" and not settings.DATABASE_URL.startswith("sqlite"),
+        }
+    except Exception as exc:
+        return {
+            "connected": False,
+            "dialect": engine.dialect.name,
+            "error": str(exc),
+        }
