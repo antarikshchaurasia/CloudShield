@@ -16,11 +16,14 @@ import {
   Clock,
   Lock,
   Flame,
-  FileCheck
+  FileCheck,
+  FileDiff
 } from 'lucide-react';
+import { DiffViewerModal } from '../components/DiffViewerModal';
 
 export const RemediationPage = () => {
   const [selectedJob, setSelectedJob] = useState('REM-109');
+  const [showDiffModal, setShowDiffModal] = useState(false);
   const [copied, setCopied] = useState(false);
   const [executing, setExecuting] = useState(false);
   const [statusState, setStatusState] = useState('PENDING_APPROVAL'); // 'PENDING_APPROVAL', 'EXECUTING', 'COMPLETED'
@@ -236,7 +239,17 @@ export const RemediationPage = () => {
                   Approve Container Evacuation & Re-Deploy
                 </h2>
               </div>
-              <span className="cyber-badge badge-rose text-[9px]">CRITICAL WORKLOAD</span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowDiffModal(true)}
+                  className="btn-cyber-dark text-[11px] py-1 px-2.5 border-cyan-500/40 text-cyan-300"
+                >
+                  <FileDiff size={12} />
+                  <span>Inspect Diff</span>
+                </button>
+                <span className="cyber-badge badge-rose text-[9px]">CRITICAL WORKLOAD</span>
+              </div>
             </div>
 
             {/* 5-Stage Execution Lifecycle Pipeline */}
@@ -460,6 +473,14 @@ export const RemediationPage = () => {
           </div>
         </div>
       </div>
+      <DiffViewerModal
+        isOpen={showDiffModal}
+        onClose={() => setShowDiffModal(false)}
+        jobId={selectedJob}
+        title="Container Cycle & Health Probe Delta"
+        beforeText={"status: 503 Service Unavailable\nrss_memory: 1.82 GB (Thread Deadlock)"} 
+        afterText={"status: 200 OK (/health verified)\nrss_memory: 240 MB (Healthy Baseline)"}
+      />
     </div>
   );
 };
