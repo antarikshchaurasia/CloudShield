@@ -49,3 +49,42 @@ def test_scenario_a_app_recovery_workflow(client, admin_headers, operator_header
     db_session.refresh(incident)
     assert incident.status == "resolved"
     assert incident.resolved_at is not None
+
+
+def test_scenario_b_config_remediation_workflow(client, admin_headers, operator_headers, db_session):
+    finding = SecurityFinding(
+        rule_id="SEC-001",
+        rule_name="Public Storage Access Enabled",
+        severity="high",
+        target_file="test_target.yaml",
+        evidence="storage.public_access = true",
+        recommendation="Disable public access",
+        status="open",
+    )
+    db_session.add(finding)
+    db_session.commit()
+    db_session.refresh(finding)
+
+    res_req = client.post(
+        f"/api/findings/{finding.id}/remediation-requests",
+        json={"action_type": "FIX_SEC_001"},
+        headers=operator_headers,
+    )
+    assert res_req.status_code == 200
+    job_id = res_req.json()["id"]
+
+    mock_result = {
+        "success": True,
+        "verification_passed": True,
+        "before_evidence": "storage.public_access was true",
+        "after_evidence": "Patched storage.public_access = false",
+        "error": None,
+    }
+    with patch.dict("remediation.actions.ACTION_REGISTRY", {"FIX_SEC_001": lambda **kw: mock_result}):
+        with patch("backend.app.services.remediation_service.run_security_scan"):
+            res_exec = client.post(f"/api/remediation/{job_id}/execute", headers=admin_headers)
+            assert res_exec.status_code == 200
+            assert res_exec.json()["status"] == "succeeded"
+
+    db_session.refresh(finding)
+    assert finding.status == "resolved"
