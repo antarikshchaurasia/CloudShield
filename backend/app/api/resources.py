@@ -5,7 +5,14 @@ from sqlalchemy.orm import Session
 from backend.app.core.database import get_db
 from backend.app.core.security import get_current_user, require_admin
 from backend.app.models.models import Resource, User
-from backend.app.schemas.schemas import ResourceResponse, ResourceCreate
+from backend.app.schemas.schemas import (
+    MetricCreate,
+    MetricResponse,
+    ResourceCreate,
+    ResourceResponse,
+)
+from backend.app.services.audit_service import log_audit
+from backend.app.services.db_metrics_service import get_resource_metrics, record_metrics_batch
 
 router = APIRouter(prefix="/api/resources", tags=["Monitored Resources"])
 
@@ -16,19 +23,19 @@ def list_resources(
     limit: int = Query(50, ge=1, le=100),
     status: Optional[str] = None,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ):
     query = db.query(Resource)
     if status:
         query = query.filter(Resource.status == status)
-    return query.offset(skip).limit(limit).all()
+    return query.order_by(Resource.id.asc()).offset(skip).limit(limit).all()
 
 
 @router.get("/{resource_id}", response_model=ResourceResponse)
 def get_resource(
     resource_id: int,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ):
     resource = db.query(Resource).filter(Resource.id == resource_id).first()
     if not resource:
@@ -40,7 +47,7 @@ def get_resource(
 def create_resource(
     payload: ResourceCreate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_admin)
+    current_user: User = Depends(require_admin),
 ):
     existing = db.query(Resource).filter(Resource.name == payload.name).first()
     if existing:
@@ -50,7 +57,7 @@ def create_resource(
         name=payload.name,
         resource_type=payload.resource_type,
         endpoint_or_path=payload.endpoint_or_path,
-        status=payload.status
+        status=payload.status,
     )
     db.add(resource)
     db.commit()
