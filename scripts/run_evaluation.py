@@ -121,6 +121,30 @@ def run_evaluation_suite():
             "status": "PASSED" if ml_ok else "FAILED",
         })
 
+        # Experiment 4: Alert Deduplication Ratio across 25 Consecutive Burst Spikes
+        print("[4/6] Measuring Alert Deduplication Ratio across 25 burst events...")
+        burst_events = 25
+        dedup_latencies = []
+        for i in range(burst_events):
+            start = time.perf_counter()
+            evaluate_threshold_rules(db, test_res, cpu=93.0 + (i * 0.1), mem=50.0, health=1.0, latency=60.0)
+            dedup_latencies.append((time.perf_counter() - start) * 1000)
+
+        cpu_incident_count = db.query(Incident).filter(
+            Incident.fingerprint == f"HighCPUUtilization:{test_res.id}",
+            Incident.status == "open",
+        ).count()
+        dedup_ratio = ((burst_events - cpu_incident_count) / burst_events) * 100
+        avg_dedup_ms = sum(dedup_latencies) / len(dedup_latencies)
+        results.append({
+            "experiment": "Fingerprint Deduplication Ratio",
+            "procedure": "Replay 25 consecutive CPU threshold violations on same active resource",
+            "trials": burst_events,
+            "success_metric": f"{dedup_ratio:.1f}% Suppressed ({cpu_incident_count} open from {burst_events})",
+            "avg_latency": f"{avg_dedup_ms:.2f} ms",
+            "status": "PASSED" if cpu_incident_count == 1 else "FAILED",
+        })
+
 
     app.dependency_overrides.clear()
     db.close()
