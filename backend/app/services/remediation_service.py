@@ -81,3 +81,43 @@ def create_remediation_request(
         details=f"Action: {action_type}. Job ID: {job.id}",
     )
     return job
+
+
+def approve_remediation_job(
+    db: Session,
+    admin_user: User,
+    job_id: int,
+    approved: bool = True,
+    comment: Optional[str] = None,
+) -> RemediationJob:
+    job = db.query(RemediationJob).filter(RemediationJob.id == job_id).first()
+    if not job:
+        raise HTTPException(status_code=404, detail="Remediation job not found")
+
+    if job.status not in ["pending"]:
+        raise HTTPException(status_code=400, detail=f"Job cannot be approved in current status: {job.status}")
+
+    job.approved_by = admin_user.id
+    if approved:
+        job.status = "approved"
+        action_name = "REMEDIATION_APPROVED"
+        res_label = "success"
+    else:
+        job.status = "failed"
+        job.error_details = f"Rejected by admin: {comment or 'No comment'}"
+        action_name = "REMEDIATION_REJECTED"
+        res_label = "rejected"
+
+    db.commit()
+    db.refresh(job)
+
+    log_audit(
+        db,
+        actor_id=admin_user.id,
+        actor_email=admin_user.email,
+        action=action_name,
+        target=job.target_resource,
+        result=res_label,
+        details=f"Job #{job.id}. Comment: {comment or 'None'}",
+    )
+    return job
