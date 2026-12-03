@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
 import { monitoringApi, findingsApi } from '../services/api';
+import { useToast } from './ToastNotification';
 import { Play, RotateCcw, Zap, AlertOctagon, Cpu, Clock, CheckCircle } from 'lucide-react';
 
 export const SimulationPanel = ({ onSimulationChange }) => {
   const [loading, setLoading] = useState(false);
   const [currentMode, setCurrentMode] = useState('healthy');
   const [feedback, setFeedback] = useState(null);
+  const { showToast } = useToast();
 
   const handleSimulate = async (mode) => {
     setLoading(true);
@@ -13,10 +15,13 @@ export const SimulationPanel = ({ onSimulationChange }) => {
     try {
       await monitoringApi.simulate(mode);
       setCurrentMode(mode);
-      setFeedback({ type: 'success', message: `Simulation mode switched to: ${mode.toUpperCase()}` });
+      const msg = `Simulation mode switched to: ${mode.toUpperCase()}`;
+      setFeedback({ type: 'success', message: msg });
+      showToast(msg, 'success');
       if (onSimulationChange) onSimulationChange();
     } catch (err) {
       setFeedback({ type: 'error', message: 'Failed to update simulation state' });
+      showToast('Failed to update simulation state', 'error');
     } finally {
       setLoading(false);
     }
