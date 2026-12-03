@@ -92,3 +92,33 @@ def create_or_update_finding(
     db.commit()
     db.refresh(finding)
     return finding
+
+
+@router.patch("/{finding_id}/status", response_model=SecurityFindingResponse)
+def update_finding_status(
+    finding_id: int,
+    payload: SecurityFindingStatusUpdate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_admin),
+):
+    if payload.status not in {"open", "resolved"}:
+        raise HTTPException(status_code=400, detail="Status must be 'open' or 'resolved'")
+    finding = db.query(SecurityFinding).filter(SecurityFinding.id == finding_id).first()
+    if not finding:
+        raise HTTPException(status_code=404, detail="Security finding not found")
+
+    finding.status = payload.status
+    finding.last_observed = datetime.now(timezone.utc)
+    db.commit()
+    db.refresh(finding)
+
+    log_audit(
+        db,
+        actor_id=current_user.id,
+        actor_email=current_user.email,
+        action="FINDING_STATUS_UPDATED",
+        target=f"Finding #{finding.id}: {finding.rule_id}",
+        result="success",
+        details=f"Status updated to {finding.status}",
+    )
+    return finding
