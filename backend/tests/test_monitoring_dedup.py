@@ -48,3 +48,19 @@ def test_test_app_fault_injection_and_recovery():
     r_rec = client.post("/simulate/recover")
     assert r_rec.status_code == 200
     assert r_rec.json()["current_mode"] == "healthy"
+
+
+def test_test_app_unhealthy_outage_mode():
+    mod = _load_test_app()
+    client = TestClient(mod.app)
+
+    res = client.post("/simulate/failure", json={"mode": "unhealthy"})
+    assert res.status_code == 200
+    assert client.get("/health").status_code == 500
+
+    metrics_text = client.get("/metrics").text
+    assert "app_health_status 0.0" in metrics_text
+
+    # Reset back to healthy
+    client.post("/simulate/recover")
+    assert client.get("/health").status_code == 200
