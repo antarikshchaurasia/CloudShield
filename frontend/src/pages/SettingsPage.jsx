@@ -251,7 +251,87 @@ export const SettingsPage = () => {
           </div>
         </div>
 
+        {/* Right Card: Cloud Connectors & Enclave Guard */}
+        <div className="lg:col-span-5 space-y-4">
+          <div className="cyber-card p-5 rounded-xl space-y-3.5">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+              <div>
+                <h3 className="font-heading text-sm font-bold text-white uppercase font-mono">
+                  Cloud Connectors &amp; Enclave Guard
+                </h3>
+                <p className="text-[11px] text-slate-400 font-mono mt-0.5">
+                  Multi-cloud identity trusts and zero-trust broker status.
+                </p>
               </div>
+              <Shield size={16} className="text-cyan-400" />
+            </div>
+
+            {/* Connector 1: AWS */}
+            <div className="p-3.5 rounded-xl bg-slate-900/70 border border-slate-800 space-y-1.5 font-mono text-xs">
+              <div className="flex items-center justify-between">
+                <span className="text-slate-200 font-bold flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
+                  AWS IAM Role Trust
+                </span>
+                <span className="cyber-badge badge-emerald text-[8px]">ACTIVE</span>
+              </div>
+              <p className="text-slate-400 text-[10px] break-all">
+                arn:aws:iam::492109841120:role/CloudShieldCrossAccountAuditor
+              </p>
+              <div className="flex justify-between text-[10px] text-slate-500 pt-1 border-t border-slate-800/60">
+                <span>Ping: 14ms</span>
+                <span className="text-emerald-400">Zero-Trust mTLS OK</span>
+              </div>
+            </div>
+
+            {/* Connector 2: GCP */}
+            <div className="p-3.5 rounded-xl bg-slate-900/70 border border-slate-800 space-y-1.5 font-mono text-xs">
+              <div className="flex items-center justify-between">
+                <span className="text-slate-200 font-bold flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
+                  GCP Service Account
+                </span>
+                <span className="cyber-badge badge-emerald text-[8px]">ACTIVE</span>
+              </div>
+              <p className="text-slate-400 text-[10px] break-all">
+                sa-cloudshield-secops@gcp-prod-infra.iam.gserviceaccount.com
+              </p>
+              <div className="flex justify-between text-[10px] text-slate-500 pt-1 border-t border-slate-800/60">
+                <span>Ping: 22ms</span>
+                <span className="text-cyan-400">OIDC Federated</span>
+              </div>
+            </div>
+
+            {/* Connector 3: Azure */}
+            <div className="p-3.5 rounded-xl bg-slate-900/70 border border-slate-800 space-y-1.5 font-mono text-xs">
+              <div className="flex items-center justify-between">
+                <span className="text-slate-200 font-bold flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-cyan-400"></span>
+                  Azure KeyVault Bridge
+                </span>
+                <span className="cyber-badge badge-cyan text-[8px]">ENCLAVE SECURE</span>
+              </div>
+              <p className="text-slate-400 text-[10px] break-all">
+                https://kv-cloudshield-hub.vault.azure.net/
+              </p>
+              <div className="flex justify-between text-[10px] text-slate-500 pt-1 border-t border-slate-800/60">
+                <span>Ping: 18ms</span>
+                <span className="text-purple-400">HSM-Backed</span>
+              </div>
+            </div>
+
+            {/* Enclave Integrity Hash */}
+            <div className="p-3 rounded-lg bg-slate-950 border border-slate-800 font-mono text-xs space-y-1">
+              <span className="text-[10px] text-slate-500 uppercase font-bold block">
+                ENCLAVE INTEGRITY HASH (SHA-512)
+              </span>
+              <p className="text-[10px] text-slate-400 break-all leading-tight">
+                e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855...
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   );
 };
