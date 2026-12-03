@@ -3,6 +3,7 @@ import random
 import time
 from fastapi import FastAPI, Response, status
 from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
 from prometheus_client import (
     Counter,
     Gauge,
@@ -32,7 +33,13 @@ REQUESTS_COUNTER = Counter("http_requests_total", "Total HTTP requests served", 
 ERRORS_COUNTER = Counter("http_errors_total", "Total simulated HTTP error responses")
 LATENCY_GAUGE = Gauge("app_request_latency_ms", "Observed request latency in milliseconds")
 
-current_mode = "healthy"
+# State Management
+current_mode = "healthy"  # 'healthy', 'unhealthy', 'high_cpu', 'high_memory', 'high_error_rate', 'high_latency'
+failure_start_time = None
+
+
+class ModeRequest(BaseModel):
+    mode: str
 
 
 @app.get("/")
@@ -42,7 +49,7 @@ def read_root():
         "service": "CloudShield-Monitored-Test-App",
         "status": "running",
         "current_mode": current_mode,
-        "endpoints": ["/health", "/metrics"],
+        "endpoints": ["/health", "/metrics", "/simulate/status", "/simulate/failure", "/simulate/recover"],
     }
 
 
