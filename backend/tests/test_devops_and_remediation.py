@@ -94,3 +94,8 @@ def test_unallowlisted_remediation_action_rejected(client, operator_headers, db_
     )
     assert res.status_code == 400
     assert "not permitted" in res.json()["detail"]
+
+
+def test_github_actions_ci_workflow_valid():
+    ci_cfg = yaml.safe_load((REPO_ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8"))
+    assert {"backend-test-and-eval", "frontend-build", "compose-validation"} == set(ci_cfg["jobs"].keys())
