@@ -44,3 +44,14 @@ groups:
         annotations:
           summary: "Spike in application error responses"
           description: "HTTP error rate exceeds 1 error/sec."
+
+      - alert: HighRequestLatency
+        expr: app_request_latency_ms > 1000
+        for: 10s
+        labels:
+          severity: medium
+          resource: test-app-service
+          recommended_action: RESTART_TEST_APP
+        annotations:
+          summary: "Elevated HTTP request latency detected"
+          description: "Average latency exceeds 1000ms threshold."
