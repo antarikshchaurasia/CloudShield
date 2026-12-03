@@ -77,3 +77,33 @@ def upgrade() -> None:
         sa.Column("resolved_at", sa.DateTime(), nullable=True),
     )
     op.create_index("idx_incident_fingerprint_status", "incidents", ["fingerprint", "status"])
+
+    op.create_table(
+        "remediation_jobs",
+        sa.Column("id", sa.Integer(), primary_key=True),
+        sa.Column("incident_id", sa.Integer(), sa.ForeignKey("incidents.id", ondelete="CASCADE"), nullable=True),
+        sa.Column("finding_id", sa.Integer(), sa.ForeignKey("security_findings.id", ondelete="CASCADE"), nullable=True),
+        sa.Column("target_resource", sa.String(length=255), nullable=False),
+        sa.Column("action_type", sa.String(length=100), nullable=False),
+        sa.Column("status", sa.String(length=50), nullable=False),
+        sa.Column("requested_by", sa.Integer(), sa.ForeignKey("users.id", ondelete="CASCADE"), nullable=False),
+        sa.Column("approved_by", sa.Integer(), sa.ForeignKey("users.id", ondelete="SET NULL"), nullable=True),
+        sa.Column("before_evidence", sa.Text(), nullable=True),
+        sa.Column("after_evidence", sa.Text(), nullable=True),
+        sa.Column("verification_passed", sa.Boolean(), nullable=True),
+        sa.Column("error_details", sa.Text(), nullable=True),
+        sa.Column("created_at", sa.DateTime(), nullable=False),
+        sa.Column("executed_at", sa.DateTime(), nullable=True),
+    )
+
+    op.create_table(
+        "audit_logs",
+        sa.Column("id", sa.Integer(), primary_key=True),
+        sa.Column("actor_id", sa.Integer(), sa.ForeignKey("users.id", ondelete="SET NULL"), nullable=True),
+        sa.Column("actor_email", sa.String(length=255), nullable=False),
+        sa.Column("action", sa.String(length=100), nullable=False),
+        sa.Column("target", sa.String(length=255), nullable=False),
+        sa.Column("result", sa.String(length=50), nullable=False),
+        sa.Column("details", sa.Text(), nullable=True),
+        sa.Column("timestamp", sa.DateTime(), nullable=False),
+    )
