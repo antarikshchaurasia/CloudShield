@@ -95,3 +95,10 @@ def test_db_health_endpoint_and_idempotent_seeding(client, db_session):
     seed_database(db_session)
     assert db_session.query(Resource).filter(Resource.name == "test-app-service").count() == 1
     assert db_session.query(Metric).count() == 120
+
+
+def test_alembic_migration_files_present():
+    repo_root = Path(__file__).resolve().parents[2]
+    assert (repo_root / "alembic.ini").is_file()
+    assert (repo_root / "backend" / "alembic" / "env.py").is_file()
+    assert (repo_root / "backend" / "alembic" / "versions" / "001_initial_schema.py").is_file()
