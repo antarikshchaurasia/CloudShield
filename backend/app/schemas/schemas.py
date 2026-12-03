@@ -183,3 +183,15 @@ class AuditSummaryResponse(BaseModel):
     total_events: int
     by_result: Dict[str, int]
     by_action: Dict[str, int]
+
+
+# Database Summary Schema
+class DashboardSummary(BaseModel):
+    total_resources: int
+    healthy_resources: int
+    open_incidents: int
+    active_findings: int
+    system_status: str
+    recent_metrics: List[TelemetrySnapshot]
+    incident_severity_counts: Dict[str, int]
+    finding_severity_counts: Dict[str, int]
