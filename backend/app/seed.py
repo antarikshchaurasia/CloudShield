@@ -5,10 +5,11 @@ REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))
 if REPO_ROOT not in sys.path:
     sys.path.insert(0, REPO_ROOT)
 
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from sqlalchemy.orm import Session
-from backend.app.models.models import User, Resource
+from backend.app.models.models import Metric, Resource, User
 from backend.app.core.security import get_password_hash
+from backend.app.services.audit_service import log_audit
 
 
 def seed_database(db: Session):
@@ -19,7 +20,7 @@ def seed_database(db: Session):
             email="admin@cloudshield.local",
             password_hash=get_password_hash("Admin@123"),
             role="admin",
-            created_at=datetime.now(timezone.utc)
+            created_at=datetime.now(timezone.utc),
         )
         db.add(admin)
         db.commit()
@@ -32,7 +33,7 @@ def seed_database(db: Session):
             email="operator@cloudshield.local",
             password_hash=get_password_hash("Operator@123"),
             role="operator",
-            created_at=datetime.now(timezone.utc)
+            created_at=datetime.now(timezone.utc),
         )
         db.add(operator)
         db.commit()
@@ -46,7 +47,7 @@ def seed_database(db: Session):
             resource_type="application",
             endpoint_or_path="http://localhost:8001",
             status="healthy",
-            last_seen=datetime.now(timezone.utc)
+            last_seen=datetime.now(timezone.utc),
         )
         db.add(res_app)
         db.commit()
@@ -59,11 +60,27 @@ def seed_database(db: Session):
             resource_type="storage_config",
             endpoint_or_path="security-rules/samples/target_infrastructure.yaml",
             status="degraded",
-            last_seen=datetime.now(timezone.utc)
+            last_seen=datetime.now(timezone.utc),
         )
         db.add(res_cfg)
         db.commit()
         db.refresh(res_cfg)
+
+    # 4. Seed Initial Telemetry History using batch insert
+    existing_metric = db.query(Metric.id).filter(Metric.resource_id == res_app.id).first()
+    if not existing_metric:
+        base_time = datetime.now(timezone.utc) - timedelta(minutes=30)
+        metrics_batch = []
+        for i in range(30):
+            ts = base_time + timedelta(minutes=i)
+            metrics_batch.extend([
+                Metric(resource_id=res_app.id, metric_name="cpu_usage", value=round(22.0 + (i % 6) * 1.5, 1), timestamp=ts),
+                Metric(resource_id=res_app.id, metric_name="memory_usage", value=round(44.0 + (i % 4) * 1.2, 1), timestamp=ts),
+                Metric(resource_id=res_app.id, metric_name="latency_ms", value=round(35.0 + (i % 8) * 2.5, 1), timestamp=ts),
+                Metric(resource_id=res_app.id, metric_name="app_health", value=1.0, timestamp=ts),
+            ])
+        db.add_all(metrics_batch)
+        db.commit()
 
 
 if __name__ == "__main__":
