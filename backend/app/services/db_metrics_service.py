@@ -57,3 +57,25 @@ def get_severity_counts(db: Session) -> Dict[str, Dict[str, int]]:
     for sev, count in find_rows:
         find_counts[sev] = count
     return {"incidents": inc_counts, "findings": find_counts}
+
+
+def get_database_posture_summary(db: Session) -> dict:
+    total_resources = db.query(func.count(Resource.id)).scalar() or 0
+    healthy_resources = (
+        db.query(func.count(Resource.id)).filter(Resource.status == "healthy").scalar() or 0
+    )
+    open_incidents = (
+        db.query(func.count(Incident.id)).filter(Incident.status != "resolved").scalar() or 0
+    )
+    active_findings = (
+        db.query(func.count(SecurityFinding.id)).filter(SecurityFinding.status == "open").scalar() or 0
+    )
+    severities = get_severity_counts(db)
+    return {
+        "total_resources": total_resources,
+        "healthy_resources": healthy_resources,
+        "open_incidents": open_incidents,
+        "active_findings": active_findings,
+        "incident_severity_counts": severities["incidents"],
+        "finding_severity_counts": severities["findings"],
+    }
