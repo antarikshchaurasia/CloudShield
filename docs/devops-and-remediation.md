@@ -6,3 +6,7 @@ To prevent arbitrary code execution or command injection, CloudShield strictly f
 - Requests are validated against `remediation.actions.ACTION_REGISTRY` (`400 Bad Request` otherwise).
 - Admins must approve and trigger `/api/remediation/{job_id}/execute`.
 - Only when closed-loop post-action verification returns `verification_passed = True` does an incident resolve; failures retain `open` status.
+
+
+## 2. Week 1 Multi-Container Blueprint
+Services communicate over Compose's internal DNS (`postgres:5432`, `prometheus:9090`, `test-app:8001`, `backend:8000`, `frontend:5173`).
