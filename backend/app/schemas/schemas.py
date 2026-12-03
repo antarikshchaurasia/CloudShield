@@ -104,3 +104,34 @@ class SecurityFindingResponse(BaseModel):
     status: str
     first_detected: datetime
     last_observed: datetime
+
+
+# Incident Schemas
+class IncidentCreate(BaseModel):
+    fingerprint: str
+    resource_id: Optional[int] = None
+    title: str
+    description: Optional[str] = None
+    severity: str = "high"
+    evidence: Optional[str] = None
+    recommended_action: Optional[str] = None
+
+
+class IncidentResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    fingerprint: str
+    resource_id: Optional[int] = None
+    title: str
+    description: Optional[str] = None
+    severity: str
+    status: str
+    evidence: Optional[str] = None
+    recommended_action: Optional[str] = None
+    created_at: datetime
+    resolved_at: Optional[datetime] = None
+
+
+class IncidentAcknowledge(BaseModel):
+    status: str = "acknowledged"
+    notes: Optional[str] = None
