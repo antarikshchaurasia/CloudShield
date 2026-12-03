@@ -65,6 +65,11 @@ services:
       - PROMETHEUS_URL=http://prometheus:9090
       - TEST_APP_URL=http://test-app:8001
       - SECRET_KEY=cloudshield-super-secret-jwt-key-replace-in-production-2026
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
     depends_on:
       postgres:
         condition: service_healthy
