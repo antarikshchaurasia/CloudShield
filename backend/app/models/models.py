@@ -107,13 +107,13 @@ class RemediationJob(Base):
     __tablename__ = "remediation_jobs"
 
     id = Column(Integer, primary_key=True, index=True)
-    incident_id = Column(Integer, ForeignKey("incidents.id"), nullable=True)
-    finding_id = Column(Integer, ForeignKey("security_findings.id"), nullable=True)
+    incident_id = Column(Integer, ForeignKey("incidents.id", ondelete="CASCADE"), nullable=True, index=True)
+    finding_id = Column(Integer, ForeignKey("security_findings.id", ondelete="CASCADE"), nullable=True, index=True)
     target_resource = Column(String(255), nullable=False)
     action_type = Column(String(100), nullable=False)
     status = Column(String(50), default="pending", index=True, nullable=False)
-    requested_by = Column(Integer, ForeignKey("users.id"), nullable=False)
-    approved_by = Column(Integer, ForeignKey("users.id"), nullable=True)
+    requested_by = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    approved_by = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     before_evidence = Column(Text, nullable=True)
     after_evidence = Column(Text, nullable=True)
     verification_passed = Column(Boolean, default=False)
