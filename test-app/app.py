@@ -119,3 +119,19 @@ def simulate_status():
         "is_healthy": current_mode != "unhealthy",
         "failure_start_time": failure_start_time,
     }
+
+
+@app.post("/simulate/failure")
+def simulate_failure(payload: ModeRequest):
+    global current_mode, failure_start_time
+    valid_modes = ["healthy", "unhealthy", "high_cpu", "high_memory", "high_error_rate", "high_latency"]
+    if payload.mode not in valid_modes:
+        return {"status": "error", "message": f"Invalid mode. Choose from {valid_modes}"}
+
+    current_mode = payload.mode
+    failure_start_time = time.time() if current_mode != "healthy" else None
+    return {
+        "status": "success",
+        "current_mode": current_mode,
+        "message": f"Simulation mode switched to: {current_mode}",
+    }
