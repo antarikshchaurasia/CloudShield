@@ -33,3 +33,27 @@ def get_resource_metrics(db: Session, resource_id: int, limit: int = 100) -> Lis
         .limit(limit)
         .all()
     )
+
+
+def get_severity_counts(db: Session) -> Dict[str, Dict[str, int]]:
+    """Aggregate open incident and finding severities in single GROUP BY SQL queries."""
+    inc_rows = (
+        db.query(Incident.severity, func.count(Incident.id))
+        .filter(Incident.status != "resolved")
+        .group_by(Incident.severity)
+        .all()
+    )
+    find_rows = (
+        db.query(SecurityFinding.severity, func.count(SecurityFinding.id))
+        .filter(SecurityFinding.status == "open")
+        .group_by(SecurityFinding.severity)
+        .all()
+    )
+    base = {"critical": 0, "high": 0, "medium": 0, "low": 0}
+    inc_counts = dict(base)
+    for sev, count in inc_rows:
+        inc_counts[sev] = count
+    find_counts = dict(base)
+    for sev, count in find_rows:
+        find_counts[sev] = count
+    return {"incidents": inc_counts, "findings": find_counts}
