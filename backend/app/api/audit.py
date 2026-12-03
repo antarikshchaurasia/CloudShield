@@ -37,3 +37,15 @@ def audit_logs_summary(
     current_user: User = Depends(get_current_user),
 ):
     return get_audit_summary(db)
+
+
+@router.get("/{log_id}", response_model=AuditLogResponse)
+def get_audit_log(
+    log_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    entry = db.query(AuditLog).filter(AuditLog.id == log_id).first()
+    if not entry:
+        raise HTTPException(status_code=404, detail="Audit log entry not found")
+    return entry
