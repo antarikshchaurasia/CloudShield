@@ -16,6 +16,7 @@ from backend.app.api.incidents import router as incidents_router
 from backend.app.api.findings import router as findings_router
 from backend.app.api.remediation import router as remediation_router
 from backend.app.api.audit import router as audit_router
+from backend.app.api.monitoring import router as monitoring_router
 from backend.app.seed import seed_database
 
 
@@ -78,6 +79,7 @@ app.include_router(incidents_router)
 app.include_router(findings_router)
 app.include_router(remediation_router)
 app.include_router(audit_router)
+app.include_router(monitoring_router)
 
 
 if __name__ == "__main__":
