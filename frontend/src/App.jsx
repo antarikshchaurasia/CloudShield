@@ -1,122 +1,79 @@
-import React from 'react';
-import { BrowserRouter as Router, Navigate, Route, Routes } from 'react-router-dom';
-import { AuthProvider } from './context/AuthContext';
-import { AppShell } from './components/AppShell';
-import { ProtectedRoute } from './components/ProtectedRoute';
+import React, { useState } from 'react';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { AuthProvider, useAuth } from './context/AuthContext';
+import { ThemeProvider } from './context/ThemeContext';
+import { ToastProvider } from './components/ToastNotification';
+import { Navbar } from './components/Navbar';
+import { Sidebar } from './components/Sidebar';
 import { LoginPage } from './pages/LoginPage';
 import { DashboardPage } from './pages/DashboardPage';
-import { ModulePlaceholderPage } from './pages/ModulePlaceholderPage';
+import { ResourcesPage } from './pages/ResourcesPage';
+import { MonitoringPage } from './pages/MonitoringPage';
+import { SecurityPosturePage } from './pages/SecurityPosturePage';
+import { SecurityFindingsPage } from './pages/SecurityFindingsPage';
+import { IncidentsPage } from './pages/IncidentsPage';
+import { RemediationPage } from './pages/RemediationPage';
+import { AuditLogsPage } from './pages/AuditLogsPage';
+import { ReportsPage } from './pages/ReportsPage';
+import { SettingsPage } from './pages/SettingsPage';
+
+const ProtectedLayout = ({ children }) => {
+  const { user, loading } = useAuth();
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  if (loading) {
+    return (
+      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--bg-primary)' }}>
+        <div className="text-center font-mono space-y-2">
+          <div className="w-8 h-8 rounded-full border-2 border-cyan-500 border-t-transparent animate-spin mx-auto"></div>
+          <p className="text-cyan-400 text-xs">Attesting Secure Enclave Session...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <Navigate to="/login" replace />;
+  }
+
+  return (
+    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', background: 'var(--bg-primary)' }}>
+      <Navbar mobileOpen={mobileOpen} onToggleMobile={() => setMobileOpen((prev) => !prev)} />
+      <div style={{ display: 'flex', flex: 1 }}>
+        <Sidebar mobileOpen={mobileOpen} onClose={() => setMobileOpen(false)} />
+        <main className="flex-1 overflow-y-auto overflow-x-hidden bg-transparent min-w-0">
+          {children}
+        </main>
+      </div>
+    </div>
+  );
+};
 
 export const App = () => {
   return (
-    <AuthProvider>
-      <Router>
-        <Routes>
-          <Route path="/login" element={<LoginPage />} />
-          <Route
-            path="/*"
-            element={
-              <ProtectedRoute>
-                <AppShell>
-                  <Routes>
-                    <Route path="/" element={<DashboardPage />} />
-                    <Route
-                      path="/resources"
-                      element={
-                        <ModulePlaceholderPage
-                          title="Monitored Resources"
-                          milestone="Week 3"
-                          owner="Member 2 • UI/UX"
-                          description="Expanded resource management drawer and Admin creation form building on Week 2's live GET /api/resources overview."
-                        />
-                      }
-                    />
-                    <Route
-                      path="/monitoring"
-                      element={
-                        <ModulePlaceholderPage
-                          title="Telemetry Monitoring"
-                          milestone="Week 3"
-                          owner="Member 2 & Member 4"
-                          description="Live CPU, memory, and request latency Recharts time-series streams scraped from Prometheus."
-                        />
-                      }
-                    />
-                    <Route
-                      path="/security"
-                      element={
-                        <ModulePlaceholderPage
-                          title="Security Posture"
-                          milestone="Week 3"
-                          owner="Member 2 & Member 3"
-                          description="OWASP Cloud Top 10 YAML policy scanner findings (SEC-001 through SEC-005) with forensic evidence inspection."
-                        />
-                      }
-                    />
-                    <Route
-                      path="/incidents"
-                      element={
-                        <ModulePlaceholderPage
-                          title="Incidents & Triage"
-                          milestone="Week 3"
-                          owner="Member 2 & Member 4"
-                          description="Fingerprint-deduplicated incident timeline, acknowledgement actions, and remediation trigger modal."
-                        />
-                      }
-                    />
-                    <Route
-                      path="/remediation"
-                      element={
-                        <ModulePlaceholderPage
-                          title="Remediation & Approvals"
-                          milestone="Week 3"
-                          owner="Member 2 & Member 5"
-                          description="Admin approval queue for allowlisted auto-remediation jobs with before/after configuration diff viewers."
-                        />
-                      }
-                    />
-                    <Route
-                      path="/audit"
-                      element={
-                        <ModulePlaceholderPage
-                          title="Audit Logs"
-                          milestone="Week 3"
-                          owner="Member 1 & Member 2"
-                          description="Tamper-evident hash-chained audit trail recording all operator and administrator security events."
-                        />
-                      }
-                    />
-                    <Route
-                      path="/reports"
-                      element={
-                        <ModulePlaceholderPage
-                          title="Evaluation Reports"
-                          milestone="Week 4"
-                          owner="Member 2 & Member 4"
-                          description="Empirical MTTD, deduplication ratio, and compliance improvement summaries for academic defense."
-                        />
-                      }
-                    />
-                    <Route
-                      path="/settings"
-                      element={
-                        <ModulePlaceholderPage
-                          title="Workspace Settings"
-                          milestone="Week 4"
-                          owner="Member 2 • UI/UX"
-                          description="Theme preferences, API gateway configuration, and operator profile settings."
-                        />
-                      }
-                    />
-                    <Route path="*" element={<Navigate to="/" replace />} />
-                  </Routes>
-                </AppShell>
-              </ProtectedRoute>
-            }
-          />
-        </Routes>
-      </Router>
-    </AuthProvider>
+    <ThemeProvider>
+      <ToastProvider>
+        <AuthProvider>
+          <Router>
+            <Routes>
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/" element={<ProtectedLayout><DashboardPage /></ProtectedLayout>} />
+              <Route path="/resources" element={<ProtectedLayout><ResourcesPage /></ProtectedLayout>} />
+              <Route path="/monitoring" element={<ProtectedLayout><MonitoringPage /></ProtectedLayout>} />
+              <Route path="/security" element={<ProtectedLayout><SecurityPosturePage /></ProtectedLayout>} />
+              <Route path="/findings" element={<ProtectedLayout><SecurityFindingsPage /></ProtectedLayout>} />
+              <Route path="/incidents" element={<ProtectedLayout><IncidentsPage /></ProtectedLayout>} />
+              <Route path="/remediation" element={<ProtectedLayout><RemediationPage /></ProtectedLayout>} />
+              <Route path="/audit" element={<ProtectedLayout><AuditLogsPage /></ProtectedLayout>} />
+              <Route path="/audit-logs" element={<ProtectedLayout><AuditLogsPage /></ProtectedLayout>} />
+              <Route path="/reports" element={<ProtectedLayout><ReportsPage /></ProtectedLayout>} />
+              <Route path="/settings" element={<ProtectedLayout><SettingsPage /></ProtectedLayout>} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </Router>
+        </AuthProvider>
+      </ToastProvider>
+    </ThemeProvider>
   );
 };
 
