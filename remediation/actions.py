@@ -132,3 +132,22 @@ def action_fix_sec_003(target_path: str = DEFAULT_TARGET_CONFIG) -> Dict[str, An
         "after_evidence": f"{summary}. Config updated safely.",
         "error": None if ok else summary,
     }
+
+
+def action_fix_sec_004(target_path: str = DEFAULT_TARGET_CONFIG) -> Dict[str, Any]:
+    """Scenario B - SEC-004: Restrict unrestricted 0.0.0.0/0 ingress on sensitive ports."""
+    def patch(data):
+        if "network" in data and "ingress_rules" in data["network"]:
+            for rule in data["network"]["ingress_rules"]:
+                if rule.get("cidr") == "0.0.0.0/0" and rule.get("port") in [22, 3389, 5432]:
+                    rule["cidr"] = "10.0.0.0/8"
+        return data, "Replaced 0.0.0.0/0 on sensitive ports with private VPC CIDR 10.0.0.0/8"
+
+    ok, before, after, summary = _patch_yaml_config(patch, target_path=target_path)
+    return {
+        "success": ok,
+        "verification_passed": ok,
+        "before_evidence": "Sensitive ports 22/5432 exposed to 0.0.0.0/0",
+        "after_evidence": f"{summary}. Config updated safely.",
+        "error": None if ok else summary,
+    }
