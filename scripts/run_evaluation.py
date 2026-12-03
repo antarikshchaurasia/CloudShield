@@ -176,6 +176,33 @@ def run_evaluation_suite():
             "status": "PASSED" if err_incidents == 1 and len(wh_latencies) == wh_trials else "FAILED",
         })
 
+        # Experiment 6: Prometheus Exposition Parser Throughput & /api/monitoring/summary
+        print("[6/6] Measuring Prometheus Parser & Monitoring Summary API Latency...")
+        sample_prom = (
+            "app_health_status 1.0\n"
+            "app_cpu_usage_percent 31.5\n"
+            "app_memory_usage_percent 46.8\n"
+            "app_request_latency_ms 38.2\n"
+            'http_requests_total{endpoint="/health",status="200"} 42\n'
+        )
+        p_start = time.perf_counter()
+        parsed_count = 0
+        for _ in range(50):
+            parsed = parse_prometheus_metrics(sample_prom)
+            if len(parsed) == 5:
+                parsed_count += 1
+        sum_start = time.perf_counter()
+        r_summary = client.get("/api/monitoring/summary", headers=op_headers)
+        summary_ms = (time.perf_counter() - sum_start) * 1000
+        results.append({
+            "experiment": "Prometheus Parser & Telemetry Rollup",
+            "procedure": "Parse 50 Prometheus text payloads and query GET /api/monitoring/summary",
+            "trials": 50,
+            "success_metric": f"{(parsed_count / 50) * 100:.1f}% ({parsed_count}/50)",
+            "avg_latency": f"{summary_ms:.2f} ms",
+            "status": "PASSED" if parsed_count == 50 and r_summary.status_code == 200 else "FAILED",
+        })
+
 
     app.dependency_overrides.clear()
     db.close()
