@@ -21,7 +21,15 @@ import {
   Terminal,
   FileText
 } from 'lucide-react';
-// Chart placeholder prepared
+import {
+  ResponsiveContainer,
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  Tooltip,
+  CartesianGrid
+} from 'recharts';
 
 export const IncidentsPage = () => {
   const navigate = useNavigate();
@@ -338,8 +346,33 @@ export const IncidentsPage = () => {
                     </div>
                   </div>
 
-                                  </div>
-{/* Chronological Incident Timeline */}
+                  {/* Telemetry Snapshot (Last 30 Min) */}
+                  <div className="space-y-1 pt-1">
+                    <div className="flex justify-between text-[11px] font-mono text-slate-400">
+                      <span>TELEMETRY SNAPSHOT (LAST 30 MINUTES)</span>
+                      <span className="text-rose-400 font-bold">Latency (p99) • Error Rate %</span>
+                    </div>
+                    <div style={{ width: '100%', height: 140 }}>
+                      <ResponsiveContainer>
+                        <LineChart data={telemetrySnapshotData} margin={{ top: 5, right: 10, left: -25, bottom: 0 }}>
+                          <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" opacity={0.5} />
+                          <XAxis dataKey="time" stroke="#64748b" fontSize={10} tickLine={false} />
+                          <YAxis stroke="#64748b" fontSize={10} tickLine={false} />
+                          <Tooltip contentStyle={{ backgroundColor: '#0a101f', border: '1px solid #334155', borderRadius: '8px', fontSize: '11px' }} />
+                          <Line type="monotone" dataKey="latency" stroke="#00f0ff" strokeWidth={2.5} dot={{ r: 2 }} name="Latency (ms)" />
+                          <Line type="monotone" dataKey="errorRate" stroke="#f43f5e" strokeWidth={2} strokeDasharray="3 3" dot={false} name="Error Rate %" />
+                        </LineChart>
+                      </ResponsiveContainer>
+                    </div>
+                    <div className="flex justify-between text-[10px] font-mono text-slate-500">
+                      <span>10:35 UTC (Baseline 42ms)</span>
+                      <span className="text-rose-400 font-semibold">10:46 UTC (Probe Timeout Spike)</span>
+                      <span>11:00 UTC (Current 1,250ms / 100% err)</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Chronological Incident Timeline */}
                 <div className="p-4 rounded-xl bg-slate-900/60 border border-slate-800 space-y-3 font-mono text-xs">
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-white uppercase text-xs flex items-center gap-1.5">
