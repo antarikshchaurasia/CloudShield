@@ -86,6 +86,11 @@ def get_metrics():
         CPU_GAUGE.set(round(random.uniform(88.0, 96.5), 1))
         MEM_GAUGE.set(round(random.uniform(45.0, 55.0), 1))
         LATENCY_GAUGE.set(round(random.uniform(80.0, 150.0), 1))
+    elif current_mode == "high_memory":
+        HEALTH_GAUGE.set(1)
+        CPU_GAUGE.set(round(random.uniform(30.0, 45.0), 1))
+        MEM_GAUGE.set(round(random.uniform(89.0, 95.0), 1))
+        LATENCY_GAUGE.set(round(random.uniform(100.0, 200.0), 1))
     else:
         HEALTH_GAUGE.set(1)
         CPU_GAUGE.set(round(random.uniform(18.0, 32.0), 1))
