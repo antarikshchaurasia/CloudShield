@@ -64,3 +64,32 @@ def test_test_app_unhealthy_outage_mode():
     # Reset back to healthy
     client.post("/simulate/recover")
     assert client.get("/health").status_code == 200
+
+
+def test_parse_prometheus_metrics_and_threshold_evaluation(db_session):
+    from backend.app.models.models import Incident, Resource
+    from backend.app.services.monitoring_service import (
+        evaluate_threshold_rules,
+        parse_prometheus_metrics,
+    )
+
+    sample = '''
+# HELP app_cpu_usage_percent Simulated CPU utilization
+# TYPE app_cpu_usage_percent gauge
+app_cpu_usage_percent 91.4
+app_memory_usage_percent 87.2
+http_requests_total{endpoint="/health",status="200"} 12
+app_health_status 1.0
+app_request_latency_ms 1420.5
+'''
+    parsed = parse_prometheus_metrics(sample)
+    assert parsed["app_cpu_usage_percent"] == 91.4
+    assert parsed["app_memory_usage_percent"] == 87.2
+    assert parsed["http_requests_total"] == 12.0
+
+    res = db_session.query(Resource).first()
+    triggered = evaluate_threshold_rules(
+        db_session, res, cpu=91.4, mem=87.2, health=1.0, latency=1420.5
+    )
+    assert len(triggered) == 3
+    assert db_session.query(Incident).count() == 3
