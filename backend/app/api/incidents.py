@@ -14,6 +14,7 @@ from backend.app.schemas.schemas import (
     RemediationJobResponse,
 )
 from backend.app.services.audit_service import log_audit
+from backend.app.services.remediation_service import create_remediation_request
 
 router = APIRouter(prefix="/api/incidents", tags=["Incidents & Alerts"])
 
@@ -161,38 +162,10 @@ def request_incident_remediation(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    incident = db.query(Incident).filter(Incident.id == incident_id).first()
-    if not incident:
-        raise HTTPException(status_code=404, detail="Incident not found")
-
-    existing = db.query(RemediationJob).filter(
-        RemediationJob.incident_id == incident_id,
-        RemediationJob.status.in_(["pending", "approved", "executing"]),
-    ).first()
-    if existing:
-        raise HTTPException(status_code=400, detail="A remediation job is already pending for this incident.")
-
-    target_name = f"Incident #{incident.id}: {incident.title}"
-    job = RemediationJob(
-        incident_id=incident.id,
-        target_resource=target_name,
+    return create_remediation_request(
+        db=db,
+        user=current_user,
         action_type=payload.action_type,
-        status="pending",
-        requested_by=current_user.id,
-        error_details=payload.notes,
-        created_at=datetime.now(timezone.utc),
+        incident_id=incident_id,
+        notes=payload.notes,
     )
-    db.add(job)
-    db.commit()
-    db.refresh(job)
-
-    log_audit(
-        db,
-        actor_id=current_user.id,
-        actor_email=current_user.email,
-        action="REMEDIATION_REQUESTED",
-        target=target_name,
-        result="success",
-        details=f"Action: {payload.action_type}. Job ID: {job.id}",
-    )
-    return job
