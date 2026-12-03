@@ -30,3 +30,21 @@ def test_test_app_baseline_health_and_metrics():
     assert metrics_res.status_code == 200
     assert "app_health_status" in metrics_res.text
     assert "app_cpu_usage_percent" in metrics_res.text
+
+
+def test_test_app_fault_injection_and_recovery():
+    mod = _load_test_app()
+    client = TestClient(mod.app)
+
+    r_cpu = client.post("/fail/cpu")
+    assert r_cpu.status_code == 200
+    assert r_cpu.json()["current_mode"] == "high_cpu"
+    assert "app_cpu_usage_percent" in client.get("/metrics").text
+
+    r_mem = client.post("/fail/memory")
+    assert r_mem.status_code == 200
+    assert r_mem.json()["current_mode"] == "high_memory"
+
+    r_rec = client.post("/simulate/recover")
+    assert r_rec.status_code == 200
+    assert r_rec.json()["current_mode"] == "healthy"
