@@ -17,3 +17,9 @@
 ### Week 1 Telemetry Target Layout
 - Monitored service binds on `0.0.0.0:8001` (`TEST_APP_URL=http://localhost:8001`).
 - Prometheus scrapes `test-app:8001` and `cloudshield-backend:8000` with rules defined in `monitoring/alert_rules.yml`.
+
+
+## 2. Failure Simulation Modes (Week 2)
+Supported modes via `POST /simulate/failure` (plus shortcuts `/fail/cpu` & `/fail/memory`):
+- `healthy`, `unhealthy`, `high_cpu`, `high_memory`, `high_error_rate`, `high_latency`
+- Prometheus rules trigger on 5s scrape / 10s sustained evaluation thresholds (`monitoring/alert_rules.yml`).
