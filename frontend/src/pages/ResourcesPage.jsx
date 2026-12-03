@@ -282,7 +282,142 @@ export const ResourcesPage = () => {
           </div>
         </div>
 
+        {/* Right: Live Telemetry & Anomaly Inspector */}
+        <div className="lg:col-span-5 space-y-4">
+          <div className="cyber-card p-5 rounded-xl border-cyan-500/30">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+              <div>
+                <span className="text-[10px] font-mono text-cyan-400 block tracking-widest font-bold">
+                  CONTAINER NODE TELEMETRY
+                </span>
+                <h3 className="font-heading text-base font-bold text-white mt-0.5">{selectedNode}</h3>
+                <div className="flex items-center gap-3 text-[11px] font-mono text-slate-400 mt-1">
+                  <span className="flex items-center gap-1 text-amber-400 font-semibold">
+                    <span className="w-2 h-2 rounded-full bg-amber-400"></span>
+                    DEGRADED
+                  </span>
+                  <span>Uptime: 4d 18h</span>
+                  <span>IP: 10.244.0.18</span>
+                </div>
               </div>
+              <span className="cyber-badge badge-rose">CRITICAL</span>
+            </div>
+
+            {/* Anomaly Callout */}
+            <div className="my-3.5 p-3 rounded-lg bg-amber-500/10 border border-amber-500/30 flex items-start gap-2.5">
+              <Flame size={16} className="text-amber-400 flex-shrink-0 mt-0.5" />
+              <div>
+                <p className="text-xs font-bold text-amber-300 font-mono">Thermal & Throttling Anomaly Detected</p>
+                <p className="text-[11px] text-slate-300 mt-0.5">
+                  Resource compute limits exceeded allocated cluster quota threshold (85%).
+                </p>
+              </div>
+            </div>
+
+            {/* Node Metadata */}
+            <div className="grid grid-cols-2 gap-2 text-xs font-mono p-3 rounded-lg bg-slate-900/60 border border-slate-800 mb-4">
+              <div>
+                <span className="text-[10px] text-slate-500 block">CONTAINER ID</span>
+                <span className="text-slate-300 font-semibold">sha256:7f9a2c3...90e</span>
+              </div>
+              <div>
+                <span className="text-[10px] text-slate-500 block">RUNTIME ENGINE</span>
+                <span className="text-slate-300">Docker / Containerd v1.7</span>
+              </div>
+              <div>
+                <span className="text-[10px] text-slate-500 block">CLUSTER NODE</span>
+                <span className="text-cyan-400 font-bold">local-lab-worker-01</span>
+              </div>
+              <div>
+                <span className="text-[10px] text-slate-500 block">SERVICE TARGET</span>
+                <span className="text-slate-300">api.internal.local:8080</span>
+              </div>
+            </div>
+
+            {/* Real-Time Telemetry (Last 30 Min) */}
+            <div className="space-y-3">
+              <div className="flex items-center justify-between text-xs font-mono">
+                <span className="text-slate-400 font-semibold">CPU Core Load (%)</span>
+                <span className="text-amber-400 font-bold">Live Spike: 88% CPU</span>
+              </div>
+              <div style={{ width: '100%', height: 95 }}>
+                <ResponsiveContainer>
+                  <AreaChart data={cpuData}>
+                    <defs>
+                      <linearGradient id="cpuLoadYellow" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="#f59e0b" stopOpacity={0.4} />
+                        <stop offset="95%" stopColor="#f59e0b" stopOpacity={0.0} />
+                      </linearGradient>
+                    </defs>
+                    <Area type="monotone" dataKey="cpu" stroke="#f59e0b" strokeWidth={2} fill="url(#cpuLoadYellow)" />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </div>
+
+              <div className="flex items-center justify-between text-xs font-mono pt-2">
+                <span className="text-slate-400 font-semibold">Memory Resident Set (74%)</span>
+                <span className="text-cyan-400 font-bold">2.96 GB / 4.0 GB</span>
+              </div>
+              <div className="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                <div className="h-full bg-cyan-400 rounded-full" style={{ width: '74%' }}></div>
+              </div>
+            </div>
+
+            {/* Active Alerts */}
+            <div className="mt-4 pt-3 border-t border-slate-800 space-y-2">
+              <div className="p-2.5 rounded bg-slate-900/90 border border-slate-800 text-xs font-mono flex items-center justify-between">
+                <span className="text-amber-300 flex items-center gap-1.5">
+                  <AlertTriangle size={13} />
+                  ALERT-409: High CPU throttling (&gt;80% for 6m)
+                </span>
+                <span className="text-[10px] text-slate-500">6m ago</span>
+              </div>
+            </div>
+
+            {/* Available Safe Actions */}
+            <div className="mt-5 pt-4 border-t border-slate-800">
+              <div className="flex items-center justify-between mb-2.5">
+                <span className="text-xs font-bold text-white uppercase font-mono">Available Safe Actions</span>
+                <span className="text-[10px] font-mono text-emerald-400 flex items-center gap-1">
+                  <Shield size={11} /> Safe Lab Policy Applied
+                </span>
+              </div>
+
+              {actionMessage && (
+                <div className="p-2 rounded bg-cyan-950/80 border border-cyan-500/50 text-[11px] font-mono text-cyan-200 mb-2">
+                  {actionMessage}
+                </div>
+              )}
+
+              <div className="grid grid-cols-3 gap-2">
+                <button
+                  onClick={() => handleExecuteAction('Restart Test Container')}
+                  disabled={actionLoading}
+                  className="btn-cyber-dark text-[11px] justify-center py-2 hover:border-cyan-500/60"
+                >
+                  <RotateCw size={12} className={actionLoading ? 'animate-spin' : ''} />
+                  <span>Restart</span>
+                </button>
+                <button
+                  onClick={() => handleExecuteAction('Trigger Health Probe')}
+                  disabled={actionLoading}
+                  className="btn-cyan text-[11px] justify-center py-2"
+                >
+                  <Zap size={12} />
+                  <span>Probe</span>
+                </button>
+                <button
+                  onClick={() => handleExecuteAction('Flush Cache')}
+                  disabled={actionLoading}
+                  className="btn-cyber-dark text-[11px] justify-center py-2 hover:border-rose-500/60 text-slate-300"
+                >
+                  <span>Flush</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   );
 };
