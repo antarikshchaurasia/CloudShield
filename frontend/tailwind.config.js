@@ -15,14 +15,14 @@ export default {
           emerald: '#10b981',
           rose: '#ef4444',
           amber: '#f59e0b',
-        },
+        }
       },
       fontFamily: {
         heading: ['Outfit', 'sans-serif'],
         mono: ['JetBrains Mono', 'monospace'],
         sans: ['Inter', 'sans-serif'],
-      },
+      }
     },
   },
   plugins: [],
-};
+}
