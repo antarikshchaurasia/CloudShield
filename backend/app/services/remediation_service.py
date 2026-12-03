@@ -121,3 +121,52 @@ def approve_remediation_job(
         details=f"Job #{job.id}. Comment: {comment or 'None'}",
     )
     return job
+
+
+def execute_remediation_job(
+    db: Session,
+    admin_user: User,
+    job_id: int,
+) -> RemediationJob:
+    job = db.query(RemediationJob).filter(RemediationJob.id == job_id).first()
+    if not job:
+        raise HTTPException(status_code=404, detail="Remediation job not found")
+
+    if job.status not in ["approved", "pending"]:
+        raise HTTPException(status_code=400, detail=f"Job must be approved before execution (current: {job.status})")
+
+    if not job.approved_by:
+        job.approved_by = admin_user.id
+
+    job.status = "executing"
+    job.executed_at = datetime.now(timezone.utc)
+    db.commit()
+
+    action_fn = ACTION_REGISTRY.get(job.action_type)
+    if not action_fn:
+        job.status = "failed"
+        job.error_details = f"Action handler '{job.action_type}' not found in registry"
+        db.commit()
+        return job
+
+    try:
+        if job.action_type == "RESTART_TEST_APP":
+            exec_result = action_fn(test_app_url=settings.TEST_APP_URL)
+        else:
+            exec_result = action_fn()
+    except Exception as exc:
+        exec_result = {
+            "success": False,
+            "verification_passed": False,
+            "before_evidence": "Unknown",
+            "after_evidence": f"Execution error: {str(exc)}",
+            "error": str(exc),
+        }
+
+    job.before_evidence = str(exec_result.get("before_evidence", ""))
+    job.after_evidence = str(exec_result.get("after_evidence", ""))
+    job.verification_passed = bool(exec_result.get("verification_passed", False))
+    job.error_details = exec_result.get("error")
+    db.commit()
+    db.refresh(job)
+    return job
