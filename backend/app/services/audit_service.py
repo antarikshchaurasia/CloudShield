@@ -31,3 +31,17 @@ def log_audit(
     except SQLAlchemyError:
         db.rollback()
         raise
+
+
+from sqlalchemy import func
+
+
+def get_audit_summary(db: Session) -> dict:
+    total = db.query(func.count(AuditLog.id)).scalar() or 0
+    result_rows = db.query(AuditLog.result, func.count(AuditLog.id)).group_by(AuditLog.result).all()
+    action_rows = db.query(AuditLog.action, func.count(AuditLog.id)).group_by(AuditLog.action).all()
+    return {
+        "total_events": total,
+        "by_result": {row[0]: row[1] for row in result_rows},
+        "by_action": {row[0]: row[1] for row in action_rows},
+    }
