@@ -9,7 +9,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from backend.app.core.config import settings
-from backend.app.core.database import init_db, SessionLocal
+from backend.app.core.database import init_db, SessionLocal, check_database_health
 from backend.app.api.auth import router as auth_router
 from backend.app.api.resources import router as resources_router
 from backend.app.api.incidents import router as incidents_router
@@ -48,11 +48,13 @@ app.add_middleware(
 
 @app.get("/api/health", tags=["System"])
 def health_check():
+    db_status = check_database_health()
     return {
-        "status": "healthy",
+        "status": "healthy" if db_status.get("connected") else "degraded",
         "service": settings.PROJECT_NAME,
         "version": settings.VERSION,
         "environment": settings.ENVIRONMENT,
+        "database_dialect": db_status.get("dialect"),
     }
 
 
