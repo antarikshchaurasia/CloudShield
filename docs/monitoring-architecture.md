@@ -12,3 +12,8 @@
 | `app_request_latency_ms` | Gauge | Request response latency in ms |
 | `http_requests_total` | Counter | Request count labeled by `endpoint`, `status` |
 | `http_errors_total` | Counter | Total HTTP 500 / simulated error responses |
+
+
+### Week 1 Telemetry Target Layout
+- Monitored service binds on `0.0.0.0:8001` (`TEST_APP_URL=http://localhost:8001`).
+- Prometheus scrapes `test-app:8001` and `cloudshield-backend:8000` with rules defined in `monitoring/alert_rules.yml`.
