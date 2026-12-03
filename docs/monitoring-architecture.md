@@ -1,0 +1,14 @@
+# CloudShield Telemetry Monitoring & Simulation Architecture (Member 4)
+
+## 1. Instrumented Microservice (`test-app`, Port 8001)
+`test-app/app.py` simulates a production cloud service exposing `/health` and `/metrics` for Prometheus scraping.
+
+### Exported Prometheus Metrics
+| Metric | Type | Purpose |
+| :--- | :--- | :--- |
+| `app_health_status` | Gauge | Service health (`1` healthy, `0` outage) |
+| `app_cpu_usage_percent` | Gauge | Simulated CPU utilization |
+| `app_memory_usage_percent` | Gauge | Simulated memory utilization |
+| `app_request_latency_ms` | Gauge | Request response latency in ms |
+| `http_requests_total` | Counter | Request count labeled by `endpoint`, `status` |
+| `http_errors_total` | Counter | Total HTTP 500 / simulated error responses |
