@@ -81,3 +81,30 @@ def test_findings_crud_and_remediation_approval_queue(client, admin_headers, ope
     )
     assert res_app.status_code == 200
     assert res_app.json()["status"] == "approved"
+
+
+def test_audit_trail_and_transactional_rollback(client, admin_headers, db_session):
+    res_audit = client.get("/api/audit-logs", headers=admin_headers)
+    assert res_audit.status_code == 200
+    assert isinstance(res_audit.json(), list)
+
+    res_summary = client.get("/api/audit-logs/summary", headers=admin_headers)
+    assert res_summary.status_code == 200
+    assert "total_events" in res_summary.json()
+
+    # Transaction rollback test: invalid operation inside transactional block rolls back cleanly
+    before_count = db_session.query(Incident).count()
+    with pytest.raises(RuntimeError):
+        with transactional(db_session):
+            db_session.add(
+                Incident(
+                    fingerprint="RollbackTest:1",
+                    resource_id=1,
+                    title="Should roll back",
+                    severity="low",
+                    status="open",
+                )
+            )
+            raise RuntimeError("Simulated mid-transaction failure")
+
+    assert db_session.query(Incident).count() == before_count
