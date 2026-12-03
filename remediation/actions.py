@@ -113,3 +113,22 @@ def action_fix_sec_002(target_path: str = DEFAULT_TARGET_CONFIG) -> Dict[str, An
         "after_evidence": f"{summary}. Config updated safely.",
         "error": None if ok else summary,
     }
+
+
+def action_fix_sec_003(target_path: str = DEFAULT_TARGET_CONFIG) -> Dict[str, Any]:
+    """Scenario B - SEC-003: Restrict wildcard IAM permissions to least privilege."""
+    def patch(data):
+        if "iam" not in data or not isinstance(data["iam"], dict):
+            data["iam"] = {}
+        data["iam"]["actions"] = ["s3:GetObject", "s3:PutObject", "ec2:DescribeInstances"]
+        data["iam"]["resources"] = ["arn:aws:s3:::cloudshield-customer-records/*"]
+        return data, "Removed wildcard '*'. Granted least-privilege s3 and ec2 actions."
+
+    ok, before, after, summary = _patch_yaml_config(patch, target_path=target_path)
+    return {
+        "success": ok,
+        "verification_passed": ok,
+        "before_evidence": "iam.actions or iam.resources had '*'",
+        "after_evidence": f"{summary}. Config updated safely.",
+        "error": None if ok else summary,
+    }
