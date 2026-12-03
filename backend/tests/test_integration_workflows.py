@@ -1,0 +1,51 @@
+from unittest.mock import patch
+from backend.app.models.models import Incident, SecurityFinding
+
+
+def test_scenario_a_app_recovery_workflow(client, admin_headers, operator_headers, db_session):
+    incident = Incident(
+        fingerprint="ApplicationUnavailable:1",
+        resource_id=1,
+        title="Critical: Application Health Probe Outage",
+        severity="critical",
+        status="open",
+        evidence="Health returned 500",
+        recommended_action="RESTART_TEST_APP",
+    )
+    db_session.add(incident)
+    db_session.commit()
+    db_session.refresh(incident)
+
+    res_req = client.post(
+        f"/api/incidents/{incident.id}/remediation-requests",
+        json={"action_type": "RESTART_TEST_APP", "notes": "Health probe failing"},
+        headers=operator_headers,
+    )
+    assert res_req.status_code == 200
+    job_id = res_req.json()["id"]
+    assert res_req.json()["status"] == "pending"
+
+    res_dup = client.post(
+        f"/api/incidents/{incident.id}/remediation-requests",
+        json={"action_type": "RESTART_TEST_APP"},
+        headers=operator_headers,
+    )
+    assert res_dup.status_code == 400
+
+    mock_result = {
+        "success": True,
+        "verification_passed": True,
+        "before_evidence": "HTTP 500: Outage",
+        "after_evidence": "HTTP 200 OK: Healthy",
+        "error": None,
+    }
+    with patch.dict("remediation.actions.ACTION_REGISTRY", {"RESTART_TEST_APP": lambda **kw: mock_result}):
+        res_exec = client.post(f"/api/remediation/{job_id}/execute", headers=admin_headers)
+        assert res_exec.status_code == 200
+        data = res_exec.json()
+        assert data["status"] == "succeeded"
+        assert data["verification_passed"] is True
+
+    db_session.refresh(incident)
+    assert incident.status == "resolved"
+    assert incident.resolved_at is not None
