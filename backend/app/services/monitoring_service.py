@@ -64,3 +64,59 @@ def _upsert_incident(
     db.commit()
     db.refresh(new_inc)
     return new_inc
+
+
+def evaluate_threshold_rules(
+    db: Session,
+    resource: Resource,
+    cpu: float,
+    mem: float,
+    health: float,
+    latency: float,
+) -> List[Incident]:
+    """Evaluate telemetry snapshots against threshold rules and upsert deduplicated incidents."""
+    triggered: List[Incident] = []
+
+    if health == 0.0:
+        triggered.append(
+            _upsert_incident(
+                db=db,
+                fingerprint=f"ApplicationUnavailable:{resource.id}",
+                resource_id=resource.id,
+                title="Critical: Application Health Probe Outage",
+                description="The test application failed continuous health checks (/health returned 500 or connection refused).",
+                severity="critical",
+                evidence=f"app_health_status = 0.0, Resource: {resource.name}",
+                recommended_action="RESTART_TEST_APP",
+            )
+        )
+
+    if cpu > 80.0:
+        triggered.append(
+            _upsert_incident(
+                db=db,
+                fingerprint=f"HighCPUUtilization:{resource.id}",
+                resource_id=resource.id,
+                title="High CPU Utilization Alert",
+                description=f"CPU utilization sustained above configured threshold at {cpu:.1f}%.",
+                severity="high",
+                evidence=f"cpu_usage = {cpu:.1f}% (Threshold: 80.0%)",
+                recommended_action="RESTART_TEST_APP",
+            )
+        )
+
+    if latency > 1000.0:
+        triggered.append(
+            _upsert_incident(
+                db=db,
+                fingerprint=f"HighRequestLatency:{resource.id}",
+                resource_id=resource.id,
+                title="Elevated HTTP Request Latency",
+                description=f"Observed service response latency spiked to {latency:.1f}ms.",
+                severity="medium",
+                evidence=f"latency = {latency:.1f}ms (Threshold: 1000.0ms)",
+                recommended_action="RESTART_TEST_APP",
+            )
+        )
+
+    return triggered
