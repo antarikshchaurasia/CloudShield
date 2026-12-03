@@ -75,3 +75,31 @@ def approve_job(
         details=f"Job #{job.id}. Comment: {payload.comment or 'None'}",
     )
     return job
+
+
+@router.delete("/{job_id}")
+def delete_pending_job(
+    job_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_admin),
+):
+    job = db.query(RemediationJob).filter(RemediationJob.id == job_id).first()
+    if not job:
+        raise HTTPException(status_code=404, detail="Remediation job not found")
+    if job.status not in {"pending", "failed"}:
+        raise HTTPException(status_code=400, detail="Only pending or failed remediation jobs can be deleted")
+
+    target = job.target_resource
+    db.delete(job)
+    db.commit()
+
+    log_audit(
+        db,
+        actor_id=current_user.id,
+        actor_email=current_user.email,
+        action="REMEDIATION_JOB_DELETED",
+        target=target,
+        result="success",
+        details=f"Deleted job #{job_id}",
+    )
+    return {"status": "deleted", "job_id": job_id}
