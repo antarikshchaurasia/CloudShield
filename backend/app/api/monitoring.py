@@ -28,3 +28,11 @@ def read_dashboard_summary(
 ):
     collect_telemetry_snapshot(db)
     return get_dashboard_summary(db)
+
+
+@router.post("/collect", response_model=TelemetrySnapshot)
+def trigger_telemetry_collection(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    return collect_telemetry_snapshot(db)
