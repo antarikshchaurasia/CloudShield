@@ -53,9 +53,20 @@ engine, database_url, FALLBACK_ACTIVE = initialize_engine_with_fallback(
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
 
+_SESSION_LOCK = threading.Lock()
+_ACTIVE_SESSIONS = 0
+
+
+def get_active_session_count() -> int:
+    with _SESSION_LOCK:
+        return _ACTIVE_SESSIONS
+
 
 def get_db():
+    global _ACTIVE_SESSIONS
     db = SessionLocal()
+    with _SESSION_LOCK:
+        _ACTIVE_SESSIONS += 1
     try:
         yield db
     except Exception:
@@ -63,6 +74,8 @@ def get_db():
         raise
     finally:
         db.close()
+        with _SESSION_LOCK:
+            _ACTIVE_SESSIONS = max(0, _ACTIVE_SESSIONS - 1)
 
 
 def init_db():
@@ -88,6 +101,7 @@ def check_database_health() -> dict:
             "connected": True,
             "dialect": engine.dialect.name,
             "fallback_active": FALLBACK_ACTIVE,
+            "active_sessions": get_active_session_count(),
         }
     except Exception as exc:
         return {
