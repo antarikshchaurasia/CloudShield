@@ -170,3 +170,24 @@ def test_resolved_incident_allows_fresh_fingerprint_recreation(db_session):
     evaluate_threshold_rules(db_session, res, cpu=95.0, mem=40.0, health=1.0, latency=30.0)
     all_cpu = db_session.query(Incident).filter(Incident.fingerprint == f"HighCPUUtilization:{res.id}").all()
     assert len(all_cpu) == 2
+
+
+def test_webhook_ignores_non_firing_alerts(client, db_session):
+    from backend.app.models.models import Incident
+
+    before = db_session.query(Incident).count()
+    res = client.post(
+        "/api/monitoring/webhook",
+        json={
+            "alerts": [
+                {
+                    "status": "resolved",
+                    "labels": {"alertname": "HighCPUUtilization", "severity": "high"},
+                    "annotations": {"summary": "Recovered"},
+                }
+            ]
+        },
+    )
+    assert res.status_code == 200
+    assert res.json()["firing_processed"] == 0
+    assert db_session.query(Incident).count() == before
