@@ -23,3 +23,7 @@ def test_compose_yaml_defines_five_services_and_healthchecks():
     assert services == {"postgres", "prometheus", "test-app", "backend", "frontend"}
     assert "healthcheck" in compose["services"]["postgres"]
     assert "healthcheck" in compose["services"]["test-app"]
+
+
+def test_automated_pytest_runner_script_present():
+    assert (REPO_ROOT / "scripts" / "run_tests.py").is_file()
