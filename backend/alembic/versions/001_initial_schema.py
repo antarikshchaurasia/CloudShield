@@ -35,3 +35,45 @@ def upgrade() -> None:
         sa.Column("last_seen", sa.DateTime(), nullable=False),
     )
     op.create_index("ix_resources_status", "resources", ["status"])
+
+    op.create_table(
+        "metrics",
+        sa.Column("id", sa.Integer(), primary_key=True),
+        sa.Column("resource_id", sa.Integer(), sa.ForeignKey("resources.id", ondelete="CASCADE"), nullable=False),
+        sa.Column("metric_name", sa.String(length=100), nullable=False),
+        sa.Column("value", sa.Float(), nullable=False),
+        sa.Column("timestamp", sa.DateTime(), nullable=False),
+    )
+    op.create_index("idx_metric_resource_timestamp", "metrics", ["resource_id", "timestamp"])
+
+    op.create_table(
+        "security_findings",
+        sa.Column("id", sa.Integer(), primary_key=True),
+        sa.Column("rule_id", sa.String(length=50), nullable=False),
+        sa.Column("rule_name", sa.String(length=255), nullable=False),
+        sa.Column("severity", sa.String(length=50), nullable=False),
+        sa.Column("resource_id", sa.Integer(), sa.ForeignKey("resources.id", ondelete="CASCADE"), nullable=True),
+        sa.Column("target_file", sa.String(length=500), nullable=False),
+        sa.Column("evidence", sa.Text(), nullable=False),
+        sa.Column("recommendation", sa.Text(), nullable=False),
+        sa.Column("status", sa.String(length=50), nullable=False),
+        sa.Column("first_detected", sa.DateTime(), nullable=False),
+        sa.Column("last_observed", sa.DateTime(), nullable=False),
+    )
+    op.create_index("idx_finding_rule_status", "security_findings", ["rule_id", "status"])
+
+    op.create_table(
+        "incidents",
+        sa.Column("id", sa.Integer(), primary_key=True),
+        sa.Column("fingerprint", sa.String(length=255), nullable=False),
+        sa.Column("resource_id", sa.Integer(), sa.ForeignKey("resources.id", ondelete="CASCADE"), nullable=True),
+        sa.Column("title", sa.String(length=255), nullable=False),
+        sa.Column("description", sa.Text(), nullable=True),
+        sa.Column("severity", sa.String(length=50), nullable=False),
+        sa.Column("status", sa.String(length=50), nullable=False),
+        sa.Column("evidence", sa.Text(), nullable=True),
+        sa.Column("recommended_action", sa.String(length=100), nullable=True),
+        sa.Column("created_at", sa.DateTime(), nullable=False),
+        sa.Column("resolved_at", sa.DateTime(), nullable=True),
+    )
+    op.create_index("idx_incident_fingerprint_status", "incidents", ["fingerprint", "status"])
