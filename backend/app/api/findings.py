@@ -122,3 +122,47 @@ def update_finding_status(
         details=f"Status updated to {finding.status}",
     )
     return finding
+
+
+@router.post("/{finding_id}/remediation-requests", response_model=RemediationJobResponse)
+def request_finding_remediation(
+    finding_id: int,
+    payload: RemediationRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    finding = db.query(SecurityFinding).filter(SecurityFinding.id == finding_id).first()
+    if not finding:
+        raise HTTPException(status_code=404, detail="Security finding not found")
+
+    existing = db.query(RemediationJob).filter(
+        RemediationJob.finding_id == finding_id,
+        RemediationJob.status.in_(["pending", "approved", "executing"]),
+    ).first()
+    if existing:
+        raise HTTPException(status_code=400, detail="A remediation job is already pending for this finding.")
+
+    target_name = f"Finding #{finding.id}: {finding.rule_id} ({finding.rule_name})"
+    job = RemediationJob(
+        finding_id=finding.id,
+        target_resource=target_name,
+        action_type=payload.action_type,
+        status="pending",
+        requested_by=current_user.id,
+        error_details=payload.notes,
+        created_at=datetime.now(timezone.utc),
+    )
+    db.add(job)
+    db.commit()
+    db.refresh(job)
+
+    log_audit(
+        db,
+        actor_id=current_user.id,
+        actor_email=current_user.email,
+        action="REMEDIATION_REQUESTED",
+        target=target_name,
+        result="success",
+        details=f"Action: {payload.action_type}. Job ID: {job.id}",
+    )
+    return job
