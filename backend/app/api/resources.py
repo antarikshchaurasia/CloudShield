@@ -87,3 +87,16 @@ def delete_resource(
         details=f"Cascade-removed resource #{resource_id}",
     )
     return {"status": "deleted", "resource_id": resource_id}
+
+
+@router.post("/metrics", response_model=List[MetricResponse])
+def ingest_resource_metrics(
+    entries: List[MetricCreate],
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    for item in entries:
+        exists = db.query(Resource.id).filter(Resource.id == item.resource_id).first()
+        if not exists:
+            raise HTTPException(status_code=404, detail=f"Resource {item.resource_id} not found")
+    return record_metrics_batch(db, entries)
