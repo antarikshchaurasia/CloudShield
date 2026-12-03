@@ -1,29 +1,20 @@
-# CloudShield Frontend — Week 2 (Auth, RBAC & KPI Dashboard)
+# CloudShield Frontend SPA (Member 2)
 
-**Owner:** Member 2 (Frontend & UI/UX Engineer)  
-**Milestone:** Week 2 — Auth Context, Login Screen with 1-Click Demo Buttons & Main Dashboard with KPI Summary Cards
+React 18 + Vite 5 + Tailwind CSS + Recharts interface for the CloudShield SecOps & CSPM platform.
 
-## Implemented in Week 2
-- **Centralized Axios Gateway (`src/services/api.js`):** Automatic `Bearer` JWT injection and global `401` session cleanup/redirect to `/login`.
-- **Auth Context (`src/context/AuthContext.jsx`):** Persistent JWT login, registration, logout, startup `/api/auth/me` verification, and `isAdmin` / `isOperator` RBAC flags.
-- **Login & Registration Screen (`src/pages/LoginPage.jsx`):** Sign-in and registration forms plus 1-click demo buttons for seeded `admin@cloudshield.local` and `operator@cloudshield.local` accounts.
-- **Main Dashboard & KPI Cards (`src/pages/DashboardPage.jsx`, `src/components/KpiCard.jsx`):** Authenticated overview displaying live `GET /api/health` and `GET /api/resources` KPI summary cards, RBAC session strip, and registered resource inventory.
-- **Protected Routing (`src/components/ProtectedRoute.jsx`):** Guards workspace routes and shows authenticated user/role and Sign Out controls in `Navbar` and `Sidebar`.
+## Implemented Views (Weeks 1–4)
+- **Authentication (`/login`):** HS256 JWT login/registration, 1-click demo accounts (`admin@cloudshield.local`, `operator@cloudshield.local`), and light/dark switcher.
+- **Overview Dashboard (`/`):** 5 executive KPI cards, interactive `SimulationPanel`, Recharts 60-minute CPU chart, risk correlation matrix, and live activity stream.
+- **Monitoring (`/monitoring`):** Recharts 2x2 CPU, Memory, Throughput/5xx, and Latency percentile analytics + PromQL diagnostics console.
+- **Security Posture (`/security`, `/findings`):** Recharts severity donut chart, CIS Benchmark scorecard, YAML findings inspector, and 1-click Auto-Fix trigger.
+- **Incidents (`/incidents`):** Split-pane triage queue, Recharts anomaly spike curve, timeline, and remediation launcher.
+- **Remediation (`/remediation`):** 5-stage execution pipeline, `DiffViewerModal` before/after evidence preview, and live TTY log stream.
+- **Audit Logs (`/audit`), Resources (`/resources`), Reports (`/reports`), Settings (`/settings`):** Tamper-evident ledger proof export, blast-radius asset inspector, SHA-256 report downloads, and Prometheus threshold sliders.
+- **Resilience & UX:** `ThemeContext` dark/light mode, `ToastNotification` alerts, mobile drawer navigation, and `ErrorBoundary` fallback recovery.
 
-## Local Verification
-Start the Week 2 FastAPI backend first:
+## Commands
 ```bash
-python -m uvicorn backend.app.main:app --port 8000 --reload
-```
-
-Then start the Vite frontend:
-```bash
-cd frontend
 npm install
-npm run dev
-```
-
-Production build check:
-```bash
-npm run build
+npm run dev    # http://localhost:5173
+npm run build  # Production bundle in dist/
 ```
