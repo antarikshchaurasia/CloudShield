@@ -82,6 +82,19 @@ def seed_database(db: Session):
         db.add_all(metrics_batch)
         db.commit()
 
+    from backend.app.models.models import AuditLog
+    seeded_marker = db.query(AuditLog.id).filter(AuditLog.action == "SYSTEM_SEEDED").first()
+    if not seeded_marker:
+        log_audit(
+            db,
+            actor_id=admin.id,
+            actor_email="system@cloudshield.local",
+            action="SYSTEM_SEEDED",
+            target="Database",
+            result="success",
+            details="Seeded initial users, resources, and baseline telemetry metrics.",
+        )
+
 
 if __name__ == "__main__":
     from backend.app.core.database import SessionLocal, init_db
