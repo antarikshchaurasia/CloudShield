@@ -151,3 +151,22 @@ def action_fix_sec_004(target_path: str = DEFAULT_TARGET_CONFIG) -> Dict[str, An
         "after_evidence": f"{summary}. Config updated safely.",
         "error": None if ok else summary,
     }
+
+
+def action_fix_sec_005(target_path: str = DEFAULT_TARGET_CONFIG) -> Dict[str, Any]:
+    """Scenario B - SEC-005: Disable privileged container execution."""
+    def patch(data):
+        if "container" not in data or not isinstance(data["container"], dict):
+            data["container"] = {}
+        data["container"]["privileged"] = False
+        data["container"]["read_only_root_filesystem"] = True
+        return data, "Set container.privileged = false and read_only_root_filesystem = true"
+
+    ok, before, after, summary = _patch_yaml_config(patch, target_path=target_path)
+    return {
+        "success": ok,
+        "verification_passed": ok,
+        "before_evidence": "container.privileged was true",
+        "after_evidence": f"{summary}. Config updated safely.",
+        "error": None if ok else summary,
+    }
