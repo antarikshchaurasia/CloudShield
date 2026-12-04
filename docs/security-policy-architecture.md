@@ -21,3 +21,9 @@ Every rule defined in `security-rules/policies.yaml` maps strictly 1-to-1 with a
 - `SEC-003` -> `FIX_SEC_003`
 - `SEC-004` -> `FIX_SEC_004`
 - `SEC-005` -> `FIX_SEC_005`
+
+## 2. PyYAML Parser Engine & Initial Controls (Week 2)
+
+- `load_yaml(file_path)` encapsulates `yaml.safe_load` inside explicit `(success, data, error)` tuples so malformed files never leak uncaught tracebacks.
+- `load_policies()` reads rule metadata (`severity`, `remediation_action`, `recommendation`) directly from `security-rules/policies.yaml`.
+- Initial controls implemented: `SEC-001` (public storage exposure) and `SEC-002` (missing/weak `AES-256` storage encryption).
