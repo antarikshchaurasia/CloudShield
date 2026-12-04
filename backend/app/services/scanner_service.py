@@ -221,3 +221,11 @@ def run_security_scan(
         "resolved_findings": resolved_count,
         "findings": all_findings,
     }
+
+
+def reset_sample_config() -> bool:
+    """Restore target_infrastructure.yaml from unsafe_backup.yaml for reproducible demos."""
+    if os.path.exists(BACKUP_TARGET_PATH):
+        shutil.copyfile(BACKUP_TARGET_PATH, DEFAULT_TARGET_PATH)
+        return True
+    return False
