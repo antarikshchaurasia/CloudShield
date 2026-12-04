@@ -55,12 +55,13 @@ def evaluate_rules(config: Dict[str, Any]) -> List[Dict[str, Any]]:
     # SEC-002: Missing Storage Encryption
     if isinstance(storage, dict):
         enc_req = storage.get("encryption_required")
-        if enc_req is not True:
+        algo = storage.get("algorithm", "NONE")
+        if enc_req is not True or str(algo).upper() != "AES-256":
             violations.append({
                 "rule_id": "SEC-002",
                 "rule_name": "Missing Storage Encryption Requirement",
                 "severity": "medium",
-                "evidence": f"storage.encryption_required = {enc_req}",
+                "evidence": f"storage.encryption_required = {enc_req}, algorithm = '{algo}'",
                 "recommendation": "Configure encryption_required: true and algorithm: AES-256.",
             })
 
