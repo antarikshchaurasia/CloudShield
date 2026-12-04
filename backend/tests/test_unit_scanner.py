@@ -138,3 +138,27 @@ def test_sample_manifests_and_config_diff():
     assert diff_res["has_drift"] is True
     assert diff_res["changed_lines"] > 0
     assert "unified_diff" in diff_res
+
+
+def test_run_security_scan_db_upsert_and_resolution(db_session, tmp_path):
+    from backend.app.services.scanner_service import run_security_scan
+
+    manifest = tmp_path / "infra_lifecycle.yaml"
+    manifest.write_text(
+        "storage:\n  bucket_name: demo\n  public_access: true\n  encryption_required: false\n",
+        encoding="utf-8",
+    )
+
+    first = run_security_scan(db_session, target_file=str(manifest), actor_email="sec@test.local")
+    assert first["total_findings"] == 2
+    assert first["new_findings"] == 2
+    assert first["resolved_findings"] == 0
+
+    # Harden file and re-scan -> existing open findings must auto-resolve
+    manifest.write_text(
+        "storage:\n  bucket_name: demo\n  public_access: false\n  encryption_required: true\n  algorithm: AES-256\n",
+        encoding="utf-8",
+    )
+    second = run_security_scan(db_session, target_file=str(manifest), actor_email="sec@test.local")
+    assert second["total_findings"] == 0
+    assert second["resolved_findings"] == 2
