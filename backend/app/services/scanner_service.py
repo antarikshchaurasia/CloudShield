@@ -55,7 +55,8 @@ def evaluate_rules(config: Dict[str, Any]) -> List[Dict[str, Any]]:
         config = {}
 
     # SEC-001: Public Storage Access
-    storage = config.get("storage", {})
+    raw_storage = config.get("storage")
+    storage = raw_storage if isinstance(raw_storage, dict) else {}
     if isinstance(storage, dict) and storage.get("public_access") is True:
         violations.append({
             "rule_id": "SEC-001",
@@ -79,7 +80,8 @@ def evaluate_rules(config: Dict[str, Any]) -> List[Dict[str, Any]]:
             })
 
     # SEC-003: Wildcard IAM Permissions
-    iam = config.get("iam", {})
+    raw_iam = config.get("iam")
+    iam = raw_iam if isinstance(raw_iam, dict) else {}
     if isinstance(iam, dict):
         actions = iam.get("actions", [])
         resources = iam.get("resources", [])
@@ -95,7 +97,8 @@ def evaluate_rules(config: Dict[str, Any]) -> List[Dict[str, Any]]:
             })
 
     # SEC-004: Unrestricted Inbound Access on Sensitive Ports
-    network = config.get("network", {})
+    raw_network = config.get("network")
+    network = raw_network if isinstance(raw_network, dict) else {}
     if isinstance(network, dict):
         ingress = network.get("ingress_rules", [])
         sensitive_ports = [22, 3389, 5432]
@@ -117,7 +120,8 @@ def evaluate_rules(config: Dict[str, Any]) -> List[Dict[str, Any]]:
             })
 
     # SEC-005: Privileged Container Execution
-    container = config.get("container", {})
+    raw_container = config.get("container")
+    container = raw_container if isinstance(raw_container, dict) else {}
     if isinstance(container, dict) and container.get("privileged") is True:
         violations.append({
             "rule_id": "SEC-005",
