@@ -75,3 +75,18 @@ def test_sec_005_privileged_container():
     config_safe = {"container": {"privileged": False}}
     violations = evaluate_rules(config_safe)
     assert not any(v["rule_id"] == "SEC-005" for v in violations)
+
+
+def test_load_yaml_malformed_and_missing(tmp_path):
+    # Missing file fails gracefully without exception
+    success, data, err = load_yaml("non_existent_file_path.yaml")
+    assert not success
+    assert "not found" in err.lower()
+
+    # Malformed YAML syntax fails cleanly
+    bad_file = tmp_path / "malformed.yaml"
+    bad_file.write_text("storage:\n  public_access: [unclosed\n", encoding="utf-8")
+    ok_bad, data_bad, err_bad = load_yaml(str(bad_file))
+    assert not ok_bad
+    assert "parse error" in err_bad.lower()
+    assert data_bad is None
