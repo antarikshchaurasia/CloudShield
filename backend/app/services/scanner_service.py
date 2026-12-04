@@ -30,7 +30,11 @@ def load_yaml(file_path: str) -> Tuple[bool, Any, str]:
     try:
         with open(file_path, "r", encoding="utf-8") as f:
             data = yaml.safe_load(f)
-            return True, {} if data is None else data, ""
+            if data is None:
+                return True, {}, ""
+            if not isinstance(data, dict):
+                return False, None, f"Invalid YAML structure in {file_path}: expected top-level mapping"
+            return True, data, ""
     except Exception as exc:
         return False, None, f"YAML parse error in {file_path}: {str(exc)}"
 
