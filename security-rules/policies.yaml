@@ -6,3 +6,11 @@ policies:
     remediation_action: FIX_SEC_001
     recommendation: Disable public access unless explicitly required and approved for public web assets.
     description: Storage bucket or volume policy allows open public read or write access.
+
+  - id: SEC-002
+    name: Missing Storage Encryption Requirement
+    severity: medium
+    target: storage_policy
+    remediation_action: FIX_SEC_002
+    recommendation: Enforce server-side encryption with AES-256 or KMS customer-managed keys.
+    description: Data at rest is stored unencrypted, violating baseline cloud data protection standards.
