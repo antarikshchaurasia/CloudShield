@@ -33,3 +33,14 @@ Every rule defined in `security-rules/policies.yaml` maps strictly 1-to-1 with a
 - Added `SEC-003` (IAM wildcard `*` or `service:*`), `SEC-004` (`0.0.0.0/0` exposure on ports `22/3389/5432`), and `SEC-005` (`container.privileged: true`).
 - `run_security_scan()` links findings to `target-cloud-config`, upserts recurring violations without duplicates, automatically flips findings to `resolved` once patched, and logs `SECURITY_SCAN_COMPLETED`.
 - `compute_config_diff()` produces a unified diff comparing active YAML manifests against `security-rules/samples/safe_reference.yaml`, exposed on `GET /api/findings/diff`.
+
+## 4. Edge-Case Hardening & Verification Matrix (Week 4)
+
+| Edge Case | Handled In | Safeguard Behavior |
+|---|---|---|
+| Missing YAML manifest path | `load_yaml()` | Returns `(False, None, "File not found: ...")` and logs `SECURITY_SCAN_FAILED` |
+| Syntax error / unclosed bracket | `load_yaml()` | Catches PyYAML parser exceptions without 500 Internal Server Error |
+| Non-dict YAML root (e.g. list/scalar) | `load_yaml()` | Rejects invalid top-level type gracefully with structured error message |
+| Null subsections (`storage: null`) | `evaluate_rules()` | Normalizes to `{}` prior to rule evaluation |
+| Non-list IAM fields or string ports | `evaluate_rules()` | Coerces/guards types safely in `SEC-003` and `SEC-004` |
+| Re-violated previously resolved rule | `run_security_scan()` | Reopens finding (`status="open"`), refreshes evidence, increments `new_findings` |
