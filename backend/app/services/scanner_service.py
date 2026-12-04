@@ -52,4 +52,16 @@ def evaluate_rules(config: Dict[str, Any]) -> List[Dict[str, Any]]:
             "recommendation": "Set storage.public_access to false and restrict bucket policy to authenticated roles.",
         })
 
+    # SEC-002: Missing Storage Encryption
+    if isinstance(storage, dict):
+        enc_req = storage.get("encryption_required")
+        if enc_req is not True:
+            violations.append({
+                "rule_id": "SEC-002",
+                "rule_name": "Missing Storage Encryption Requirement",
+                "severity": "medium",
+                "evidence": f"storage.encryption_required = {enc_req}",
+                "recommendation": "Configure encryption_required: true and algorithm: AES-256.",
+            })
+
     return violations
