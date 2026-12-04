@@ -28,3 +28,10 @@ def test_sec_002_missing_encryption():
     config_safe = {"storage": {"public_access": False, "encryption_required": True, "algorithm": "AES-256"}}
     violations = evaluate_rules(config_safe)
     assert not any(v["rule_id"] == "SEC-002" for v in violations)
+
+
+def test_load_policies_catalog_metadata():
+    policies = load_policies()
+    assert len(policies) == 5
+    rule_ids = {p["id"] for p in policies}
+    assert rule_ids == {"SEC-001", "SEC-002", "SEC-003", "SEC-004", "SEC-005"}
