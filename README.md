@@ -83,6 +83,16 @@ All frontend code lives under `frontend/`:
 - **Week 3:** `IncidentsPage` triage workspace, `SecurityFindingsPage` & `SecurityPosturePage` Recharts views, `RemediationPage` 5-stage approval workflow + `DiffViewerModal`, `MonitoringPage`, `ResourcesPage`, and `AuditLogsPage`.
 - **Week 4:** `ThemeContext` dark/light mode persistence, mobile drawer navigation, CSS animations (`fadeIn`/`slideUp`), `ToastNotification` viewport, `ErrorBoundary`, `ReportsPage`, and `SettingsPage` threshold sliders.
 
+---
+
+## Cloud Security & Policy Engine (Member 3)
+
+All static OWASP/CIS YAML compliance scanning, baseline manifests, config diffing, and finding sync live under [`security-rules/`](security-rules/) and [`backend/app/services/scanner_service.py`](backend/app/services/scanner_service.py):
+
+- **Declarative Policy Catalog (`security-rules/policies.yaml`):** Defines `SEC-001` through `SEC-005` covering public storage access, AES-256 encryption at rest, wildcard IAM permissions, `0.0.0.0/0` sensitive port ingress (`22/3389/5432`), and privileged container specs.
+- **Sample Manifests (`security-rules/samples/`):** Hardened reference (`safe_reference.yaml`), live scan target (`target_infrastructure.yaml`), and vulnerable restore snapshot (`unsafe_backup.yaml`).
+- **PyYAML Scanner & Diff Engine (`scanner_service.py`, `/api/findings/scan`, `/reset-sample`, `/policies`, `/diff`):** Supports DB finding upsert, closed-loop resolution after remediation patches, unified reference diffing, and crash-resilient handling of malformed YAML or null config blocks.
+
 ## Getting Started
 
 ### Prerequisites
