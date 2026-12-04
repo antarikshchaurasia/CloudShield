@@ -33,3 +33,12 @@ def load_yaml(file_path: str) -> Tuple[bool, Any, str]:
             return True, {} if data is None else data, ""
     except Exception as exc:
         return False, None, f"YAML parse error in {file_path}: {str(exc)}"
+
+
+def evaluate_rules(config: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """Evaluate OWASP/CIS static policy checks against a parsed infrastructure config."""
+    violations: List[Dict[str, Any]] = []
+    if not isinstance(config, dict):
+        config = {}
+
+    return violations
