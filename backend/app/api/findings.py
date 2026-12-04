@@ -7,6 +7,7 @@ from backend.app.core.database import get_db
 from backend.app.core.security import get_current_user, require_admin
 from backend.app.models.models import SecurityFinding, RemediationJob, Resource, User
 from backend.app.schemas.schemas import (
+    ConfigDiffResponse,
     SecurityFindingCreate,
     SecurityFindingResponse,
     SecurityFindingStatusUpdate,
@@ -17,7 +18,13 @@ from backend.app.schemas.schemas import (
 )
 from backend.app.services.audit_service import log_audit
 from backend.app.services.remediation_service import create_remediation_request
-from backend.app.services.scanner_service import load_policies
+from backend.app.services.scanner_service import (
+    DEFAULT_TARGET_PATH,
+    compute_config_diff,
+    load_policies,
+    reset_sample_config,
+    run_security_scan,
+)
 
 router = APIRouter(prefix="/api/findings", tags=["Security Findings"])
 
@@ -48,6 +55,22 @@ def list_security_policies(
 ):
     """Return declarative OWASP/CIS rules defined in security-rules/policies.yaml."""
     return load_policies()
+
+
+@router.post("/scan", response_model=SecurityScanResponse)
+def trigger_security_scan(
+    target_file: Optional[str] = None,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Trigger an on-demand OWASP/CIS static scan of cloud configuration YAML."""
+    file_to_scan = target_file or DEFAULT_TARGET_PATH
+    return run_security_scan(
+        db=db,
+        target_file=file_to_scan,
+        actor_email=current_user.email,
+        actor_id=current_user.id,
+    )
 
 
 @router.get("/{finding_id}", response_model=SecurityFindingResponse)
