@@ -74,4 +74,20 @@ def evaluate_rules(config: Dict[str, Any]) -> List[Dict[str, Any]]:
                 "recommendation": "Configure encryption_required: true and algorithm: AES-256.",
             })
 
+    # SEC-003: Wildcard IAM Permissions
+    iam = config.get("iam", {})
+    if isinstance(iam, dict):
+        actions = iam.get("actions", [])
+        resources = iam.get("resources", [])
+        has_wildcard_actions = any(a == "*" or (isinstance(a, str) and ":*" in a) for a in actions)
+        has_wildcard_res = any(r == "*" for r in resources)
+        if has_wildcard_actions or has_wildcard_res:
+            violations.append({
+                "rule_id": "SEC-003",
+                "rule_name": "Wildcard IAM Administrative Permissions",
+                "severity": "critical",
+                "evidence": f"iam.actions = {actions}, iam.resources = {resources}",
+                "recommendation": "Replace wildcard '*' with granular actions like s3:GetObject, ec2:DescribeInstances.",
+            })
+
     return violations
