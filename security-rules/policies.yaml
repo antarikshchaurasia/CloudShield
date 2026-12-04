@@ -14,3 +14,11 @@ policies:
     remediation_action: FIX_SEC_002
     recommendation: Enforce server-side encryption with AES-256 or KMS customer-managed keys.
     description: Data at rest is stored unencrypted, violating baseline cloud data protection standards.
+
+  - id: SEC-003
+    name: Wildcard IAM Administrative Permissions
+    severity: critical
+    target: iam_policy
+    remediation_action: FIX_SEC_003
+    recommendation: Replace wildcard '*' permissions with specific least-privilege API actions.
+    description: IAM policy grants unrestricted '*' administrative permissions across cloud resources.
