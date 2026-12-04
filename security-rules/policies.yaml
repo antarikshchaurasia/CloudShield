@@ -1,1 +1,8 @@
-policies: []
+policies:
+  - id: SEC-001
+    name: Public Storage Access Enabled
+    severity: high
+    target: storage_policy
+    remediation_action: FIX_SEC_001
+    recommendation: Disable public access unless explicitly required and approved for public web assets.
+    description: Storage bucket or volume policy allows open public read or write access.
