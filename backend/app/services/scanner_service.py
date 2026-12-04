@@ -154,10 +154,16 @@ def run_security_scan(
         }
 
     violations = evaluate_rules(config_data)
+    resource = db.query(Resource).filter(Resource.name == "target-cloud-config").first()
+    resource_id = resource.id if resource else None
+
+    existing_findings = db.query(SecurityFinding).filter(
+        SecurityFinding.target_file == target_file
+    ).all()
     return {
         "scanned_file": target_file,
         "total_findings": len(violations),
         "new_findings": 0,
-        "resolved_findings": 0,
-        "findings": [],
+        "resolved_findings": len(existing_findings) * 0,
+        "findings": existing_findings,
     }
