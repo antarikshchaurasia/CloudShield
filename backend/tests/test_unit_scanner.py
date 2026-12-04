@@ -115,3 +115,26 @@ def test_edge_cases_non_dict_root_and_null_sections(tmp_path):
 
     # Empty dict triggers baseline missing encryption check without exception
     assert len(evaluate_rules({})) > 0
+
+
+def test_sample_manifests_and_config_diff():
+    from backend.app.services.scanner_service import (
+        DEFAULT_TARGET_PATH,
+        SAFE_REFERENCE_PATH,
+        BACKUP_TARGET_PATH,
+        compute_config_diff,
+    )
+
+    ok_safe, safe_cfg, err_safe = load_yaml(SAFE_REFERENCE_PATH)
+    assert ok_safe and err_safe == ""
+    assert evaluate_rules(safe_cfg) == []
+
+    ok_unsafe, unsafe_cfg, err_unsafe = load_yaml(BACKUP_TARGET_PATH)
+    assert ok_unsafe and err_unsafe == ""
+    unsafe_ids = {v["rule_id"] for v in evaluate_rules(unsafe_cfg)}
+    assert unsafe_ids == {"SEC-001", "SEC-002", "SEC-003", "SEC-004", "SEC-005"}
+
+    diff_res = compute_config_diff(target_path=BACKUP_TARGET_PATH, reference_path=SAFE_REFERENCE_PATH)
+    assert diff_res["has_drift"] is True
+    assert diff_res["changed_lines"] > 0
+    assert "unified_diff" in diff_res
