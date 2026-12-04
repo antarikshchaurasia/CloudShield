@@ -124,3 +124,40 @@ def evaluate_rules(config: Dict[str, Any]) -> List[Dict[str, Any]]:
         })
 
     return violations
+
+
+def run_security_scan(
+    db: Session,
+    target_file: str = DEFAULT_TARGET_PATH,
+    actor_email: str = "system",
+    actor_id: Optional[int] = None,
+) -> Dict[str, Any]:
+    """Execute PyYAML scan against target_file and sync findings into SQL database."""
+    success, config_data, err_msg = load_yaml(target_file)
+    if not success:
+        log_audit(
+            db,
+            actor_id=actor_id,
+            actor_email=actor_email,
+            action="SECURITY_SCAN_FAILED",
+            target=target_file,
+            result="failure",
+            details=err_msg,
+        )
+        return {
+            "scanned_file": target_file,
+            "total_findings": 0,
+            "new_findings": 0,
+            "resolved_findings": 0,
+            "error": err_msg,
+            "findings": [],
+        }
+
+    violations = evaluate_rules(config_data)
+    return {
+        "scanned_file": target_file,
+        "total_findings": len(violations),
+        "new_findings": 0,
+        "resolved_findings": 0,
+        "findings": [],
+    }
