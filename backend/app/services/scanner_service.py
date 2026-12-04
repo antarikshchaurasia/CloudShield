@@ -185,7 +185,11 @@ def run_security_scan(
         rule_id = v["rule_id"]
         if rule_id in existing_map:
             finding = existing_map[rule_id]
+            if finding.status == "resolved":
+                new_count += 1
             finding.last_observed = now
+            finding.severity = v["severity"]
+            finding.recommendation = v["recommendation"]
             finding.evidence = v["evidence"]
             finding.status = "open"
         else:
