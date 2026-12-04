@@ -90,4 +90,26 @@ def evaluate_rules(config: Dict[str, Any]) -> List[Dict[str, Any]]:
                 "recommendation": "Replace wildcard '*' with granular actions like s3:GetObject, ec2:DescribeInstances.",
             })
 
+    # SEC-004: Unrestricted Inbound Access on Sensitive Ports
+    network = config.get("network", {})
+    if isinstance(network, dict):
+        ingress = network.get("ingress_rules", [])
+        sensitive_ports = [22, 3389, 5432]
+        open_sensitive = []
+        if isinstance(ingress, list):
+            for rule in ingress:
+                if isinstance(rule, dict):
+                    port = rule.get("port")
+                    cidr = rule.get("cidr")
+                    if port in sensitive_ports and cidr == "0.0.0.0/0":
+                        open_sensitive.append(f"Port {port} open to 0.0.0.0/0")
+        if open_sensitive:
+            violations.append({
+                "rule_id": "SEC-004",
+                "rule_name": "Unrestricted Inbound Network Access on Sensitive Ports",
+                "severity": "high",
+                "evidence": ", ".join(open_sensitive),
+                "recommendation": "Restrict ingress CIDR from 0.0.0.0/0 to authorized internal VPC/subnets (e.g. 10.0.0.0/8).",
+            })
+
     return violations
