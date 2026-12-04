@@ -86,7 +86,7 @@ def evaluate_rules(config: Dict[str, Any]) -> List[Dict[str, Any]]:
                 "rule_id": "SEC-003",
                 "rule_name": "Wildcard IAM Administrative Permissions",
                 "severity": "critical",
-                "evidence": f"iam.actions = {actions}, iam.resources = {resources}",
+                "evidence": f"iam.actions = {actions}, iam.resources = {resources} (Role: {iam.get('role_name', 'unknown')})",
                 "recommendation": "Replace wildcard '*' with granular actions like s3:GetObject, ec2:DescribeInstances.",
             })
 
