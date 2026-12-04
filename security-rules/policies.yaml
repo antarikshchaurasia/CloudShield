@@ -22,3 +22,11 @@ policies:
     remediation_action: FIX_SEC_003
     recommendation: Replace wildcard '*' permissions with specific least-privilege API actions.
     description: IAM policy grants unrestricted '*' administrative permissions across cloud resources.
+
+  - id: SEC-004
+    name: Unrestricted Inbound Network Access on Sensitive Ports
+    severity: high
+    target: network_rule
+    remediation_action: FIX_SEC_004
+    recommendation: Restrict ingress CIDR from 0.0.0.0/0 to authorized corporate subnets or bastion ranges.
+    description: Security group or firewall exposes sensitive administrative ports (22, 3389, 5432) to the public internet.
