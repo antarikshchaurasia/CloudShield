@@ -69,8 +69,8 @@ def evaluate_rules(config: Dict[str, Any]) -> List[Dict[str, Any]]:
     # SEC-002: Missing Storage Encryption
     if isinstance(storage, dict):
         enc_req = storage.get("encryption_required")
-        algo = storage.get("algorithm", "NONE")
-        if enc_req is not True or str(algo).upper() != "AES-256":
+        algo = storage.get("algorithm") or "NONE"
+        if enc_req is not True or str(algo).strip().upper() != "AES-256":
             violations.append({
                 "rule_id": "SEC-002",
                 "rule_name": "Missing Storage Encryption Requirement",
@@ -103,13 +103,17 @@ def evaluate_rules(config: Dict[str, Any]) -> List[Dict[str, Any]]:
     network = raw_network if isinstance(raw_network, dict) else {}
     if isinstance(network, dict):
         ingress = network.get("ingress_rules", [])
-        sensitive_ports = [22, 3389, 5432]
+        sensitive_ports = {22, 3389, 5432}
         open_sensitive = []
         if isinstance(ingress, list):
             for rule in ingress:
                 if isinstance(rule, dict):
-                    port = rule.get("port")
-                    cidr = rule.get("cidr")
+                    raw_port = rule.get("port")
+                    try:
+                        port = int(raw_port) if raw_port is not None else None
+                    except (TypeError, ValueError):
+                        port = None
+                    cidr = str(rule.get("cidr", "")).strip()
                     if port in sensitive_ports and cidr == "0.0.0.0/0":
                         open_sensitive.append(f"Port {port} open to 0.0.0.0/0")
         if open_sensitive:
