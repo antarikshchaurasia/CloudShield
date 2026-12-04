@@ -108,7 +108,7 @@ def evaluate_rules(config: Dict[str, Any]) -> List[Dict[str, Any]]:
                 "rule_id": "SEC-004",
                 "rule_name": "Unrestricted Inbound Network Access on Sensitive Ports",
                 "severity": "high",
-                "evidence": ", ".join(open_sensitive),
+                "evidence": f"Sensitive ports exposed: {', '.join(open_sensitive)} (SG: {network.get('security_group_name', 'unknown')})",
                 "recommendation": "Restrict ingress CIDR from 0.0.0.0/0 to authorized internal VPC/subnets (e.g. 10.0.0.0/8).",
             })
 
