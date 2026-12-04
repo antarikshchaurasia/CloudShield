@@ -1,0 +1,14 @@
+# CloudShield Security Policy & Compliance Engine (Member 3)
+
+**Owner:** Member 3 — Cloud Security & Policy Specialist  
+**Core Technologies:** PyYAML, Python Static Configuration Analysis, OWASP Cloud Top 10, CIS Benchmarks
+
+## 1. Threat Model & Compliance Alignment (Week 1)
+
+| Rule ID | Threat Vector | OWASP / CIS Mapping | Target YAML Key |
+|---|---|---|---|
+| `SEC-001` | Accidental public bucket/blob exposure | OWASP Cloud A01 / CIS Storage 1.2 | `storage.public_access` |
+| `SEC-002` | Unencrypted data at rest | OWASP Cryptographic Failures / CIS Storage 2.1 | `storage.encryption_required`, `storage.algorithm` |
+| `SEC-003` | Over-privileged wildcard IAM actions/resources | OWASP Broken Access Control / CIS IAM 1.16 | `iam.actions`, `iam.resources` |
+| `SEC-004` | Public internet exposure of SSH/RDP/Postgres (`0.0.0.0/0`) | OWASP Security Misconfiguration / CIS Networking 5.2 | `network.ingress_rules` |
+| `SEC-005` | Root-equivalent privileged container execution | CIS Docker/Container Benchmark 5.4 | `container.privileged` |
