@@ -95,6 +95,15 @@ def reset_sample_configuration(
     }
 
 
+@router.get("/diff", response_model=ConfigDiffResponse)
+def preview_config_diff(
+    target_file: Optional[str] = None,
+    current_user: User = Depends(get_current_user),
+):
+    """Preview unified YAML diff between active config and hardened reference."""
+    return compute_config_diff(target_path=target_file or DEFAULT_TARGET_PATH)
+
+
 @router.get("/{finding_id}", response_model=SecurityFindingResponse)
 def get_finding(
     finding_id: int,
