@@ -90,3 +90,28 @@ def test_load_yaml_malformed_and_missing(tmp_path):
     assert not ok_bad
     assert "parse error" in err_bad.lower()
     assert data_bad is None
+
+
+def test_edge_cases_non_dict_root_and_null_sections(tmp_path):
+    # Top-level YAML list rather than mapping
+    list_file = tmp_path / "list_root.yaml"
+    list_file.write_text("- item1\n- item2\n", encoding="utf-8")
+    ok_list, _, err_list = load_yaml(str(list_file))
+    assert not ok_list
+    assert "mapping" in err_list.lower()
+
+    # Null sections and malformed types inside evaluate_rules must never crash
+    weird_cfg = {
+        "storage": None,
+        "iam": {"actions": None, "resources": "*"},
+        "network": {"ingress_rules": [{"port": "22", "cidr": "0.0.0.0/0"}, {"port": "bad", "cidr": None}]},
+        "container": None,
+    }
+    violations = evaluate_rules(weird_cfg)
+    rule_ids = {v["rule_id"] for v in violations}
+    assert "SEC-002" in rule_ids
+    assert "SEC-003" in rule_ids
+    assert "SEC-004" in rule_ids
+
+    # Empty dict triggers baseline missing encryption check without exception
+    assert len(evaluate_rules({})) > 0
