@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 from typing import List, Optional
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Body, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from backend.app.core.database import get_db
@@ -12,6 +12,7 @@ from backend.app.schemas.schemas import (
     SecurityFindingResponse,
     SecurityFindingStatusUpdate,
     SecurityPolicyResponse,
+    SecurityScanRequest,
     SecurityScanResponse,
     RemediationRequest,
     RemediationJobResponse,
@@ -60,11 +61,13 @@ def list_security_policies(
 @router.post("/scan", response_model=SecurityScanResponse)
 def trigger_security_scan(
     target_file: Optional[str] = None,
+    payload: Optional[SecurityScanRequest] = Body(default=None),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """Trigger an on-demand OWASP/CIS static scan of cloud configuration YAML."""
-    file_to_scan = target_file or DEFAULT_TARGET_PATH
+    body_target = payload.target_file if payload else None
+    file_to_scan = target_file or body_target or DEFAULT_TARGET_PATH
     return run_security_scan(
         db=db,
         target_file=file_to_scan,
