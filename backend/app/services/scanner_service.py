@@ -83,8 +83,10 @@ def evaluate_rules(config: Dict[str, Any]) -> List[Dict[str, Any]]:
     raw_iam = config.get("iam")
     iam = raw_iam if isinstance(raw_iam, dict) else {}
     if isinstance(iam, dict):
-        actions = iam.get("actions", [])
-        resources = iam.get("resources", [])
+        raw_actions = iam.get("actions", [])
+        raw_resources = iam.get("resources", [])
+        actions = raw_actions if isinstance(raw_actions, list) else ([raw_actions] if isinstance(raw_actions, str) else [])
+        resources = raw_resources if isinstance(raw_resources, list) else ([raw_resources] if isinstance(raw_resources, str) else [])
         has_wildcard_actions = any(a == "*" or (isinstance(a, str) and ":*" in a) for a in actions)
         has_wildcard_res = any(r == "*" for r in resources)
         if has_wildcard_actions or has_wildcard_res:
