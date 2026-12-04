@@ -112,4 +112,15 @@ def evaluate_rules(config: Dict[str, Any]) -> List[Dict[str, Any]]:
                 "recommendation": "Restrict ingress CIDR from 0.0.0.0/0 to authorized internal VPC/subnets (e.g. 10.0.0.0/8).",
             })
 
+    # SEC-005: Privileged Container Execution
+    container = config.get("container", {})
+    if isinstance(container, dict) and container.get("privileged") is True:
+        violations.append({
+            "rule_id": "SEC-005",
+            "rule_name": "Privileged Execution Enabled in Container Spec",
+            "severity": "high",
+            "evidence": f"container.privileged = true (Service: {container.get('service_name', 'unknown')})",
+            "recommendation": "Disable container.privileged (set to false) and adhere to non-root least-privilege standards.",
+        })
+
     return violations
