@@ -27,3 +27,9 @@ Every rule defined in `security-rules/policies.yaml` maps strictly 1-to-1 with a
 - `load_yaml(file_path)` encapsulates `yaml.safe_load` inside explicit `(success, data, error)` tuples so malformed files never leak uncaught tracebacks.
 - `load_policies()` reads rule metadata (`severity`, `remediation_action`, `recommendation`) directly from `security-rules/policies.yaml`.
 - Initial controls implemented: `SEC-001` (public storage exposure) and `SEC-002` (missing/weak `AES-256` storage encryption).
+
+## 3. Complete Ruleset, Closed-Loop Scan Sync & Diffing (Week 3)
+
+- Added `SEC-003` (IAM wildcard `*` or `service:*`), `SEC-004` (`0.0.0.0/0` exposure on ports `22/3389/5432`), and `SEC-005` (`container.privileged: true`).
+- `run_security_scan()` links findings to `target-cloud-config`, upserts recurring violations without duplicates, automatically flips findings to `resolved` once patched, and logs `SECURITY_SCAN_COMPLETED`.
+- `compute_config_diff()` produces a unified diff comparing active YAML manifests against `security-rules/samples/safe_reference.yaml`, exposed on `GET /api/findings/diff`.
