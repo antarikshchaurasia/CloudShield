@@ -229,3 +229,45 @@ def reset_sample_config() -> bool:
         shutil.copyfile(BACKUP_TARGET_PATH, DEFAULT_TARGET_PATH)
         return True
     return False
+
+
+def compute_config_diff(
+    target_path: str = DEFAULT_TARGET_PATH,
+    reference_path: str = SAFE_REFERENCE_PATH,
+) -> Dict[str, Any]:
+    """Compute a unified diff comparing current manifest YAML against the hardened reference."""
+    if not os.path.exists(target_path) or not os.path.exists(reference_path):
+        return {
+            "target_file": target_path,
+            "reference_file": reference_path,
+            "has_drift": False,
+            "changed_lines": 0,
+            "unified_diff": "",
+            "error": "Target or reference manifest path does not exist.",
+        }
+
+    with open(target_path, "r", encoding="utf-8") as tf:
+        current_lines = tf.read().splitlines()
+    with open(reference_path, "r", encoding="utf-8") as rf:
+        ref_lines = rf.read().splitlines()
+
+    diff_lines = list(
+        difflib.unified_diff(
+            current_lines,
+            ref_lines,
+            fromfile=os.path.basename(target_path),
+            tofile=os.path.basename(reference_path),
+            lineterm="",
+        )
+    )
+    changed = sum(
+        1 for line in diff_lines if (line.startswith("+") or line.startswith("-")) and not line.startswith(("+++", "---"))
+    )
+    return {
+        "target_file": target_path,
+        "reference_file": reference_path,
+        "has_drift": changed > 0,
+        "changed_lines": changed,
+        "unified_diff": "\n".join(diff_lines),
+        "error": None,
+    }
