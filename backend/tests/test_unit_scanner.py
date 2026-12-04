@@ -184,3 +184,35 @@ def test_scanner_api_endpoints_and_malformed_file_safety(client, operator_header
     body = res_scan_bad.json()
     assert body["total_findings"] == 0
     assert body["error"] is not None
+
+
+def test_end_to_end_patch_and_post_remediation_scan(client, admin_headers, operator_headers, tmp_path):
+    from unittest.mock import patch
+    from remediation.actions import action_fix_sec_001
+
+    manifest = tmp_path / "e2e_infra.yaml"
+    manifest.write_text(
+        "storage:\n  bucket_name: prod\n  public_access: true\n  encryption_required: true\n  algorithm: AES-256\n",
+        encoding="utf-8",
+    )
+
+    scan_before = client.post("/api/findings/scan", json={"target_file": str(manifest)}, headers=operator_headers)
+    assert scan_before.status_code == 200
+    assert scan_before.json()["total_findings"] == 1
+    finding_id = scan_before.json()["findings"][0]["id"]
+
+    job = client.post(
+        f"/api/findings/{finding_id}/remediation-requests",
+        json={"action_type": "FIX_SEC_001"},
+        headers=operator_headers,
+    ).json()
+
+    with patch.dict("remediation.actions.ACTION_REGISTRY", {"FIX_SEC_001": lambda: action_fix_sec_001(str(manifest))}):
+        with patch("backend.app.services.scanner_service.DEFAULT_TARGET_PATH", str(manifest)):
+            exec_res = client.post(f"/api/remediation/{job['id']}/execute", headers=admin_headers)
+            assert exec_res.status_code == 200
+            assert exec_res.json()["status"] == "succeeded"
+
+    scan_after = client.post("/api/findings/scan", json={"target_file": str(manifest)}, headers=operator_headers)
+    assert scan_after.status_code == 200
+    assert scan_after.json()["total_findings"] == 0
