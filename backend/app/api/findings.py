@@ -10,11 +10,14 @@ from backend.app.schemas.schemas import (
     SecurityFindingCreate,
     SecurityFindingResponse,
     SecurityFindingStatusUpdate,
+    SecurityPolicyResponse,
+    SecurityScanResponse,
     RemediationRequest,
     RemediationJobResponse,
 )
 from backend.app.services.audit_service import log_audit
 from backend.app.services.remediation_service import create_remediation_request
+from backend.app.services.scanner_service import load_policies
 
 router = APIRouter(prefix="/api/findings", tags=["Security Findings"])
 
@@ -37,6 +40,14 @@ def list_findings(
     if rule_id:
         query = query.filter(SecurityFinding.rule_id == rule_id)
     return query.order_by(SecurityFinding.id.asc()).offset(skip).limit(limit).all()
+
+
+@router.get("/policies", response_model=List[SecurityPolicyResponse])
+def list_security_policies(
+    current_user: User = Depends(get_current_user),
+):
+    """Return declarative OWASP/CIS rules defined in security-rules/policies.yaml."""
+    return load_policies()
 
 
 @router.get("/{finding_id}", response_model=SecurityFindingResponse)
