@@ -21,3 +21,15 @@ BACKUP_TARGET_PATH = os.path.abspath(
 SAFE_REFERENCE_PATH = os.path.abspath(
     os.path.join(os.path.dirname(__file__), "../../../security-rules/samples/safe_reference.yaml")
 )
+
+
+def load_yaml(file_path: str) -> Tuple[bool, Any, str]:
+    """Load and parse a YAML file safely without raising unhandled exceptions."""
+    if not file_path or not os.path.exists(file_path):
+        return False, None, f"File not found: {file_path}"
+    try:
+        with open(file_path, "r", encoding="utf-8") as f:
+            data = yaml.safe_load(f)
+            return True, {} if data is None else data, ""
+    except Exception as exc:
+        return False, None, f"YAML parse error in {file_path}: {str(exc)}"
