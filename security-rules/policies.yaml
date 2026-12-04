@@ -30,3 +30,11 @@ policies:
     remediation_action: FIX_SEC_004
     recommendation: Restrict ingress CIDR from 0.0.0.0/0 to authorized corporate subnets or bastion ranges.
     description: Security group or firewall exposes sensitive administrative ports (22, 3389, 5432) to the public internet.
+
+  - id: SEC-005
+    name: Privileged Execution Enabled in Container Spec
+    severity: high
+    target: container_spec
+    remediation_action: FIX_SEC_005
+    recommendation: Run container in unprivileged mode and drop unnecessary Linux capabilities.
+    description: Container specification has privileged mode enabled, granting host-level root capabilities.
