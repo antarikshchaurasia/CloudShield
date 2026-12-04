@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from backend.app.models.models import Metric, Resource, User
 from backend.app.core.security import get_password_hash
 from backend.app.services.audit_service import log_audit
+from backend.app.services.scanner_service import DEFAULT_TARGET_PATH, run_security_scan
 
 
 def seed_database(db: Session):
@@ -81,6 +82,9 @@ def seed_database(db: Session):
             ])
         db.add_all(metrics_batch)
         db.commit()
+
+    # 5. Seed initial OWASP security findings idempotently via scanner_service
+    run_security_scan(db, target_file=DEFAULT_TARGET_PATH, actor_email="system@cloudshield.local", actor_id=admin.id)
 
     from backend.app.models.models import AuditLog
     seeded_marker = db.query(AuditLog.id).filter(AuditLog.action == "SYSTEM_SEEDED").first()
