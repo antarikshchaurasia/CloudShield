@@ -48,7 +48,7 @@ def evaluate_rules(config: Dict[str, Any]) -> List[Dict[str, Any]]:
             "rule_id": "SEC-001",
             "rule_name": "Public Storage Access Enabled",
             "severity": "high",
-            "evidence": f"storage.public_access = {storage.get('public_access')}",
+            "evidence": f"storage.public_access = {storage.get('public_access')} (Bucket: {storage.get('bucket_name', 'unknown')})",
             "recommendation": "Set storage.public_access to false and restrict bucket policy to authenticated roles.",
         })
 
