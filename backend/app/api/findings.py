@@ -73,6 +73,28 @@ def trigger_security_scan(
     )
 
 
+@router.post("/reset-sample")
+def reset_sample_configuration(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Reset target_infrastructure.yaml back to its vulnerable baseline and re-scan."""
+    if not reset_sample_config():
+        raise HTTPException(status_code=500, detail="Could not reset sample config file.")
+
+    scan_result = run_security_scan(
+        db=db,
+        target_file=DEFAULT_TARGET_PATH,
+        actor_email=current_user.email,
+        actor_id=current_user.id,
+    )
+    return {
+        "status": "success",
+        "message": "Sample configuration reset to vulnerable baseline",
+        "scan_result": scan_result,
+    }
+
+
 @router.get("/{finding_id}", response_model=SecurityFindingResponse)
 def get_finding(
     finding_id: int,
