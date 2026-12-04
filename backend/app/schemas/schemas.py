@@ -106,6 +106,25 @@ class SecurityFindingResponse(BaseModel):
     last_observed: datetime
 
 
+class SecurityPolicyResponse(BaseModel):
+    id: str
+    name: str
+    severity: str
+    target: str
+    remediation_action: str
+    recommendation: str
+    description: str
+
+
+class SecurityScanResponse(BaseModel):
+    scanned_file: str
+    total_findings: int
+    new_findings: int
+    resolved_findings: int
+    error: Optional[str] = None
+    findings: List[SecurityFindingResponse]
+
+
 # Incident Schemas
 class IncidentCreate(BaseModel):
     fingerprint: str
