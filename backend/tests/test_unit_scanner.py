@@ -162,3 +162,25 @@ def test_run_security_scan_db_upsert_and_resolution(db_session, tmp_path):
     second = run_security_scan(db_session, target_file=str(manifest), actor_email="sec@test.local")
     assert second["total_findings"] == 0
     assert second["resolved_findings"] == 2
+
+
+def test_scanner_api_endpoints_and_malformed_file_safety(client, operator_headers, tmp_path):
+    res_policies = client.get("/api/findings/policies", headers=operator_headers)
+    assert res_policies.status_code == 200
+    assert len(res_policies.json()) == 5
+
+    res_diff = client.get("/api/findings/diff", headers=operator_headers)
+    assert res_diff.status_code == 200
+    assert "has_drift" in res_diff.json()
+
+    broken = tmp_path / "broken.yaml"
+    broken.write_text("iam: [invalid", encoding="utf-8")
+    res_scan_bad = client.post(
+        "/api/findings/scan",
+        json={"target_file": str(broken)},
+        headers=operator_headers,
+    )
+    assert res_scan_bad.status_code == 200
+    body = res_scan_bad.json()
+    assert body["total_findings"] == 0
+    assert body["error"] is not None
