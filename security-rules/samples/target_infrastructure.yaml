@@ -14,3 +14,19 @@ iam:
     - "*"
   resources:
     - "*"
+
+network:
+  security_group_name: "cloudshield-web-sg"
+  ingress_rules:
+    - protocol: "tcp"
+      port: 22
+      cidr: "0.0.0.0/0"          # VIOLATION: SEC-004
+    - protocol: "tcp"
+      port: 5432
+      cidr: "0.0.0.0/0"          # VIOLATION: SEC-004
+
+container:
+  service_name: "worker-agent"
+  image: "cloudshield-worker:latest"
+  privileged: true               # VIOLATION: SEC-005
+  read_only_root_filesystem: false
