@@ -204,6 +204,16 @@ def run_security_scan(
         .all()
     )
 
+    log_audit(
+        db,
+        actor_id=actor_id,
+        actor_email=actor_email,
+        action="SECURITY_SCAN_COMPLETED",
+        target=target_file,
+        result="success",
+        details=f"Scan complete. Active violations: {len(violations)}, Resolved: {resolved_count}, New: {new_count}",
+    )
+
     return {
         "scanned_file": target_file,
         "total_findings": len(violations),
