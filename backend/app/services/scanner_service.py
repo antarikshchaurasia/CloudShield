@@ -157,13 +157,57 @@ def run_security_scan(
     resource = db.query(Resource).filter(Resource.name == "target-cloud-config").first()
     resource_id = resource.id if resource else None
 
+    violated_rule_ids = {v["rule_id"] for v in violations}
     existing_findings = db.query(SecurityFinding).filter(
         SecurityFinding.target_file == target_file
     ).all()
+    existing_map = {f.rule_id: f for f in existing_findings}
+
+    now = datetime.now(timezone.utc)
+    new_count = 0
+    resolved_count = 0
+
+    for v in violations:
+        rule_id = v["rule_id"]
+        if rule_id in existing_map:
+            finding = existing_map[rule_id]
+            finding.last_observed = now
+            finding.evidence = v["evidence"]
+            finding.status = "open"
+        else:
+            finding = SecurityFinding(
+                rule_id=rule_id,
+                rule_name=v["rule_name"],
+                severity=v["severity"],
+                resource_id=resource_id,
+                target_file=target_file,
+                evidence=v["evidence"],
+                recommendation=v["recommendation"],
+                status="open",
+                first_detected=now,
+                last_observed=now,
+            )
+            db.add(finding)
+            new_count += 1
+
+    for rule_id, finding in existing_map.items():
+        if rule_id not in violated_rule_ids and finding.status == "open":
+            finding.status = "resolved"
+            finding.last_observed = now
+            resolved_count += 1
+
+    db.commit()
+    all_findings = (
+        db.query(SecurityFinding)
+        .filter(SecurityFinding.target_file == target_file)
+        .order_by(SecurityFinding.id.asc())
+        .all()
+    )
+
     return {
         "scanned_file": target_file,
         "total_findings": len(violations),
-        "new_findings": 0,
-        "resolved_findings": len(existing_findings) * 0,
-        "findings": existing_findings,
+        "new_findings": new_count,
+        "resolved_findings": resolved_count,
+        "findings": all_findings,
     }
