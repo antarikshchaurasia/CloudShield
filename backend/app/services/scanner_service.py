@@ -35,6 +35,15 @@ def load_yaml(file_path: str) -> Tuple[bool, Any, str]:
         return False, None, f"YAML parse error in {file_path}: {str(exc)}"
 
 
+def load_policies(policies_path: str = DEFAULT_POLICIES_PATH) -> List[Dict[str, Any]]:
+    """Load declarative OWASP/CIS policy catalog metadata from policies.yaml."""
+    success, data, _ = load_yaml(policies_path)
+    if not success or not isinstance(data, dict):
+        return []
+    policies = data.get("policies", [])
+    return [p for p in policies if isinstance(p, dict)] if isinstance(policies, list) else []
+
+
 def evaluate_rules(config: Dict[str, Any]) -> List[Dict[str, Any]]:
     """Evaluate OWASP/CIS static policy checks against a parsed infrastructure config."""
     violations: List[Dict[str, Any]] = []
