@@ -12,3 +12,12 @@
 | `SEC-003` | Over-privileged wildcard IAM actions/resources | OWASP Broken Access Control / CIS IAM 1.16 | `iam.actions`, `iam.resources` |
 | `SEC-004` | Public internet exposure of SSH/RDP/Postgres (`0.0.0.0/0`) | OWASP Security Misconfiguration / CIS Networking 5.2 | `network.ingress_rules` |
 | `SEC-005` | Root-equivalent privileged container execution | CIS Docker/Container Benchmark 5.4 | `container.privileged` |
+
+### Allowlisted Auto-Remediation Mapping
+
+Every rule defined in `security-rules/policies.yaml` maps strictly 1-to-1 with an allowlisted patch handler in Member 5's `ACTION_REGISTRY`:
+- `SEC-001` -> `FIX_SEC_001`
+- `SEC-002` -> `FIX_SEC_002`
+- `SEC-003` -> `FIX_SEC_003`
+- `SEC-004` -> `FIX_SEC_004`
+- `SEC-005` -> `FIX_SEC_005`
