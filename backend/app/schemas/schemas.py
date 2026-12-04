@@ -116,6 +116,10 @@ class SecurityPolicyResponse(BaseModel):
     description: str
 
 
+class SecurityScanRequest(BaseModel):
+    target_file: Optional[str] = None
+
+
 class SecurityScanResponse(BaseModel):
     scanned_file: str
     total_findings: int
@@ -123,6 +127,15 @@ class SecurityScanResponse(BaseModel):
     resolved_findings: int
     error: Optional[str] = None
     findings: List[SecurityFindingResponse]
+
+
+class ConfigDiffResponse(BaseModel):
+    target_file: str
+    reference_file: str
+    has_drift: bool
+    changed_lines: int
+    unified_diff: str
+    error: Optional[str] = None
 
 
 # Incident Schemas
