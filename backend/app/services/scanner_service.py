@@ -41,4 +41,15 @@ def evaluate_rules(config: Dict[str, Any]) -> List[Dict[str, Any]]:
     if not isinstance(config, dict):
         config = {}
 
+    # SEC-001: Public Storage Access
+    storage = config.get("storage", {})
+    if isinstance(storage, dict) and storage.get("public_access") is True:
+        violations.append({
+            "rule_id": "SEC-001",
+            "rule_name": "Public Storage Access Enabled",
+            "severity": "high",
+            "evidence": f"storage.public_access = {storage.get('public_access')}",
+            "recommendation": "Set storage.public_access to false and restrict bucket policy to authenticated roles.",
+        })
+
     return violations
